@@ -13,3 +13,5 @@
 .externalNativeBuild
 .cxx
 local.properties
+.commit-schedule.json
+/.idea/deviceManager.xml
