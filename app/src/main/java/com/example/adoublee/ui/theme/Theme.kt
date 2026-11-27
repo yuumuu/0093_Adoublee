@@ -7,14 +7,16 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
 private val DarkColorScheme = darkColorScheme(
-    primary = White,
-    onPrimary = Zinc800,
-    primaryContainer = Zinc700,
-    onPrimaryContainer = Zinc100,
-    secondary = Zinc400,
+    primary = AdoubleeOrange,
+    onPrimary = Zinc950,
+    primaryContainer = AdoubleeOrangeSoftDark,
+    onPrimaryContainer = AdoubleeOrangeOnSoftDark,
+    secondary = Zinc200,
     onSecondary = Zinc950,
     secondaryContainer = Zinc800,
     onSecondaryContainer = Zinc100,
+    tertiary = AdoubleeOrange,
+    onTertiary = Zinc950,
     background = Zinc950,
     onBackground = Zinc100,
     surface = Zinc900,
@@ -30,14 +32,16 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Zinc800,
-    onPrimary = White,
-    primaryContainer = Zinc200,
-    onPrimaryContainer = Zinc900,
-    secondary = Zinc600,
+    primary = AdoubleeOrange,
+    onPrimary = Zinc950,
+    primaryContainer = AdoubleeOrangeSoftLight,
+    onPrimaryContainer = AdoubleeOrangeOnSoftLight,
+    secondary = Zinc800,
     onSecondary = White,
     secondaryContainer = Zinc100,
     onSecondaryContainer = Zinc900,
+    tertiary = AdoubleeOrangeDeep,
+    onTertiary = White,
     background = Zinc50,
     onBackground = Zinc900,
     surface = White,

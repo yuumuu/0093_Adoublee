@@ -2,6 +2,14 @@ package com.example.adoublee.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
+// Brand Orange accent (selaras dengan logo Adoublee)
+val AdoubleeOrange = Color(0xFFF38F02)
+val AdoubleeOrangeDeep = Color(0xFFC2610C)
+val AdoubleeOrangeSoftLight = Color(0xFFFFF3E0)
+val AdoubleeOrangeOnSoftLight = Color(0xFF4A2500)
+val AdoubleeOrangeSoftDark = Color(0xFF3D2200)
+val AdoubleeOrangeOnSoftDark = Color(0xFFFFD699)
+
 // Neutral Zinc palette (selaras dengan tampilan web Adoublee)
 val White = Color(0xFFFFFFFF)
 val Zinc50 = Color(0xFFFAFAFA)
