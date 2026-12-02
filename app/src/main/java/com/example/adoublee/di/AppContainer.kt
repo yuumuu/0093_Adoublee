@@ -2,12 +2,51 @@ package com.example.adoublee.di
 
 import android.content.Context
 import com.example.adoublee.BuildConfig
+import com.example.adoublee.data.api.ApiClient
+import com.example.adoublee.data.repository.AuthRepository
+import com.example.adoublee.data.repository.DefaultAuthRepository
+import com.example.adoublee.data.storage.CryptoManager
+import com.example.adoublee.data.storage.EncryptedTokenStorage
+import com.example.adoublee.data.storage.SessionManager
+import com.example.adoublee.data.storage.TokenStore
 
 /**
  * Container Manual DI sederhana untuk menyimpan dependensi aplikasi.
- * Penyimpanan token, Retrofit, dan repository akan dihubungkan mulai Fase 2.
+ * Repository fitur lainnya akan ditambahkan bertahap pada Fase 3–8.
  */
 class AppContainer(
     val applicationContext: Context,
     val baseUrl: String = BuildConfig.BASE_URL
-)
+) {
+    val cryptoManager: CryptoManager by lazy {
+        CryptoManager()
+    }
+
+    val tokenStore: TokenStore by lazy {
+        EncryptedTokenStorage(
+            context = applicationContext,
+            cryptoManager = cryptoManager
+        )
+    }
+
+    val sessionManager: SessionManager by lazy {
+        SessionManager()
+    }
+
+    val apiClient: ApiClient by lazy {
+        ApiClient(
+            baseUrl = baseUrl,
+            tokenStore = tokenStore,
+            sessionManager = sessionManager
+        )
+    }
+
+    val authRepository: AuthRepository by lazy {
+        DefaultAuthRepository(
+            authApi = apiClient.authApi,
+            tokenStore = tokenStore,
+            sessionManager = sessionManager,
+            json = apiClient.json
+        )
+    }
+}
