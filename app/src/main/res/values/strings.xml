@@ -41,8 +41,11 @@
     <string name="error_password_min">Kata sandi minimal 8 karakter.</string>
     <string name="error_password_mismatch">Konfirmasi kata sandi tidak cocok.</string>
 
-    <!-- Placeholder navigasi sementara (Fase 1) -->
+    <!-- Sesi & placeholder sementara -->
+    <string name="label_checking_session">Memeriksa sesi…</string>
+    <string name="btn_logout">Keluar</string>
     <string name="placeholder_home_title">Beranda</string>
+    <string name="placeholder_home_greeting">Halo, %1$s</string>
     <string name="placeholder_home_desc">Daftar sumber data dan laporan terbaru akan tampil di sini pada Fase 3.</string>
     <string name="placeholder_guest_title">Penampil Tamu</string>
     <string name="placeholder_guest_desc">Token diterima: %1$s. Tampilan laporan hanya-baca akan terhubung pada Fase 8.</string>
