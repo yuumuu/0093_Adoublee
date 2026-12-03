@@ -3,6 +3,7 @@ package com.example.adoublee.data.api
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
 import retrofit2.HttpException
+import retrofit2.Response
 import java.io.IOException
 
 sealed interface ApiResult<out T> {
@@ -40,5 +41,21 @@ suspend fun <T> safeApiCall(
         ApiResult.Error(
             message = "Terjadi kesalahan. Silakan coba lagi."
         )
+    }
+}
+
+/**
+ * Helper untuk endpoint `204 No Content` (mis. DELETE) agar respons error HTTP
+ * seperti `409 Conflict` tetap diparsing melalui RFC 7807 ProblemDetails.
+ */
+suspend fun safeVoidApiCall(
+    json: Json,
+    block: suspend () -> Response<Unit>
+): ApiResult<Unit> {
+    return safeApiCall(json) {
+        val response = block()
+        if (!response.isSuccessful) {
+            throw HttpException(response)
+        }
     }
 }
