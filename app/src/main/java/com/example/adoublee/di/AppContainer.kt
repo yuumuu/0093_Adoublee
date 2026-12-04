@@ -5,6 +5,8 @@ import com.example.adoublee.BuildConfig
 import com.example.adoublee.data.api.ApiClient
 import com.example.adoublee.data.repository.AuthRepository
 import com.example.adoublee.data.repository.DefaultAuthRepository
+import com.example.adoublee.data.repository.DefaultSourceRepository
+import com.example.adoublee.data.repository.SourceRepository
 import com.example.adoublee.data.storage.CryptoManager
 import com.example.adoublee.data.storage.EncryptedTokenStorage
 import com.example.adoublee.data.storage.SessionManager
@@ -46,6 +48,13 @@ class AppContainer(
             authApi = apiClient.authApi,
             tokenStore = tokenStore,
             sessionManager = sessionManager,
+            json = apiClient.json
+        )
+    }
+
+    val sourceRepository: SourceRepository by lazy {
+        DefaultSourceRepository(
+            sourceApi = apiClient.sourceApi,
             json = apiClient.json
         )
     }
