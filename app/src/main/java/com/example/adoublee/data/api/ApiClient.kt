@@ -77,6 +77,8 @@ class ApiClient(
         .build()
 
     val authApi: AuthApi = retrofit.create(AuthApi::class.java)
+    val sourceApi: SourceApi = retrofit.create(SourceApi::class.java)
+    val reportApi: ReportApi = retrofit.create(ReportApi::class.java)
 
     companion object {
         private const val TIMEOUT_SECONDS = 30L
