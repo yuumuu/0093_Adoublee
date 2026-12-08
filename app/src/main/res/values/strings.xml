@@ -7,9 +7,20 @@
     <string name="btn_cancel">Batal</string>
     <string name="btn_delete">Hapus</string>
     <string name="btn_save">Simpan</string>
+    <string name="btn_clear">Hapus pencarian</string>
+    <string name="btn_load_more">Muat Lebih Banyak</string>
     <string name="label_loading">Memuat…</string>
+    <string name="label_loading_more">Memuat data lainnya…</string>
+    <string name="label_refresh">Muat ulang</string>
     <string name="error_generic">Terjadi kesalahan. Silakan coba lagi.</string>
     <string name="empty_default">Belum ada data.</string>
+
+    <!-- Navigasi Bawah -->
+    <string name="nav_home">Beranda</string>
+    <string name="nav_sources">Sumber</string>
+    <string name="nav_analyses">Analisis</string>
+    <string name="nav_reports">Laporan</string>
+    <string name="nav_profile">Profil</string>
 
     <!-- Selamat Datang -->
     <string name="welcome_title">Adoublee</string>
@@ -40,13 +51,91 @@
     <string name="error_email_invalid">Format email tidak valid.</string>
     <string name="error_password_min">Kata sandi minimal 8 karakter.</string>
     <string name="error_password_mismatch">Konfirmasi kata sandi tidak cocok.</string>
+    <string name="error_url_https">Tautan wajib diawali dengan https://</string>
+    <string name="error_source_name_empty">Nama sumber tidak boleh kosong.</string>
 
-    <!-- Sesi & placeholder sementara -->
+    <!-- Sesi -->
     <string name="label_checking_session">Memeriksa sesi…</string>
     <string name="btn_logout">Keluar</string>
-    <string name="placeholder_home_title">Beranda</string>
-    <string name="placeholder_home_greeting">Halo, %1$s</string>
-    <string name="placeholder_home_desc">Daftar sumber data dan laporan terbaru akan tampil di sini pada Fase 3.</string>
+
+    <!-- Beranda -->
+    <string name="home_title">Adoublee</string>
+    <string name="home_greeting">Halo, %1$s</string>
+    <string name="home_greeting_default">Selamat Datang</string>
+    <string name="home_greeting_subtitle">Pilih sumber data untuk menemukan baris duplikat dengan cepat.</string>
+    <string name="home_btn_new_analysis">Tambah Analisis</string>
+    <string name="home_btn_add_source">Tambah Sumber</string>
+    <string name="home_quick_menu">Menu Lainnya</string>
+    <string name="home_menu_configs">Konfigurasi</string>
+    <string name="home_menu_shares">Bagikan</string>
+    <string name="home_menu_history">Histori</string>
+    <string name="home_recent_sources">Sumber Data Terbaru</string>
+    <string name="home_recent_reports">Laporan Terbaru</string>
+    <string name="home_see_all">Lihat Semua</string>
+    <string name="home_empty_title">Mulai dengan sumber data pertama Anda</string>
+    <string name="home_empty_desc">Unggah berkas CSV/XLSX atau tempel tautan Google Sheets publik untuk dianalisis.</string>
+    <string name="home_empty_sources">Belum ada sumber data.</string>
+    <string name="home_empty_reports">Belum ada laporan selesai.</string>
+    <string name="home_report_summary_counts">%1$d kelompok · %2$d baris</string>
+
+    <!-- Sumber Data -->
+    <string name="sources_title">Sumber Data</string>
+    <string name="sources_search_hint">Cari nama sumber…</string>
+    <string name="filter_all">Semua</string>
+    <string name="filter_file">Berkas</string>
+    <string name="filter_link">Tautan</string>
+    <string name="sources_empty_title">Belum ada sumber data</string>
+    <string name="sources_empty_desc">Tambahkan berkas CSV/XLSX atau tautan Google Sheets publik.</string>
+    <string name="sources_add_btn">Tambah Sumber</string>
+    <string name="source_type_file">Berkas</string>
+    <string name="source_type_link">Tautan</string>
+    <string name="source_status_ready">Siap</string>
+    <string name="source_status_new">Baru</string>
+    <string name="source_status_failed">Gagal</string>
+    <string name="source_rows_cols">%1$d baris · %2$d kolom</string>
+
+    <!-- Tambah Sumber -->
+    <string name="add_source_title">Tambah Sumber Data</string>
+    <string name="add_source_tab_file">Berkas</string>
+    <string name="add_source_tab_link">Tautan</string>
+    <string name="add_source_file_hint">Pilih berkas CSV atau XLSX dari perangkat (maksimal 5 MB, 5.000 baris, 30 kolom).</string>
+    <string name="add_source_pick_file">Pilih Berkas CSV / XLSX</string>
+    <string name="add_source_change_file">Ganti Berkas</string>
+    <string name="add_source_selected_file">%1$s (%2$s)</string>
+    <string name="add_source_upload_btn">Unggah Berkas</string>
+    <string name="add_source_url_label">Tautan Google Sheets atau CSV/XLSX publik</string>
+    <string name="add_source_url_hint">https://docs.google.com/spreadsheets/d/…</string>
+    <string name="add_source_url_helper">Pastikan akses tautan diatur ke \"Siapa saja yang memiliki link\".</string>
+    <string name="add_source_save_link_btn">Simpan Tautan</string>
+
+    <!-- Detail Sumber -->
+    <string name="source_detail_title">Detail Sumber</string>
+    <string name="source_detail_columns">Kolom Terdeteksi (%1$d)</string>
+    <string name="source_detail_no_columns">Belum ada kolom terdeteksi.</string>
+    <string name="source_detail_rows">Jumlah Baris</string>
+    <string name="source_detail_created">Dibuat</string>
+    <string name="source_detail_origin">Asal Data</string>
+    <string name="source_detail_rename">Ubah Nama</string>
+    <string name="source_detail_rename_label">Nama Sumber Baru</string>
+    <string name="source_detail_delete">Hapus Sumber</string>
+    <string name="source_detail_delete_title">Hapus sumber data?</string>
+    <string name="source_detail_delete_message">Sumber \"%1$s\" akan dihapus. Analisis yang sudah selesai tidak ikut terhapus, namun sumber tidak dapat dihapus jika ada analisis yang sedang berjalan.</string>
+    <string name="source_detail_start_analysis">Buat Analisis Baru</string>
+    <string name="source_detail_create_config">Buat Konfigurasi</string>
+
+    <!-- Placeholder navigasi sementara -->
+    <string name="placeholder_configs_title">Konfigurasi</string>
+    <string name="placeholder_configs_desc">Fitur CRUDS konfigurasi kolom kunci akan dibangun pada Fase 4.</string>
+    <string name="placeholder_analyses_title">Analisis</string>
+    <string name="placeholder_analyses_desc">Fitur analisis baru, persetujuan AI, dan polling status akan dibangun pada Fase 5.</string>
+    <string name="placeholder_reports_title">Laporan</string>
+    <string name="placeholder_reports_desc">Fitur laporan, kelompok duplikat, dan ekspor CSV akan dibangun pada Fase 6.</string>
+    <string name="placeholder_shares_title">Tautan Bagikan</string>
+    <string name="placeholder_shares_desc">Fitur buat, ubah masa berlaku, dan cabut tautan akan dibangun pada Fase 7.</string>
+    <string name="placeholder_history_title">Histori</string>
+    <string name="placeholder_history_desc">Fitur histori analisis akan dibangun pada Fase 8.</string>
+    <string name="placeholder_profile_title">Profil</string>
+    <string name="placeholder_profile_desc">Fitur ubah nama, ganti kata sandi, dan hapus akun akan dibangun pada Fase 8.</string>
     <string name="placeholder_guest_title">Penampil Tamu</string>
     <string name="placeholder_guest_desc">Token diterima: %1$s. Tampilan laporan hanya-baca akan terhubung pada Fase 8.</string>
     <string name="placeholder_guest_empty">Tidak ada token tautan.</string>
