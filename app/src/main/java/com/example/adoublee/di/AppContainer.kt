@@ -4,7 +4,9 @@ import android.content.Context
 import com.example.adoublee.BuildConfig
 import com.example.adoublee.data.api.ApiClient
 import com.example.adoublee.data.repository.AuthRepository
+import com.example.adoublee.data.repository.ConfigRepository
 import com.example.adoublee.data.repository.DefaultAuthRepository
+import com.example.adoublee.data.repository.DefaultConfigRepository
 import com.example.adoublee.data.repository.DefaultSourceRepository
 import com.example.adoublee.data.repository.SourceRepository
 import com.example.adoublee.data.storage.CryptoManager
@@ -55,6 +57,13 @@ class AppContainer(
     val sourceRepository: SourceRepository by lazy {
         DefaultSourceRepository(
             sourceApi = apiClient.sourceApi,
+            json = apiClient.json
+        )
+    }
+
+    val configRepository: ConfigRepository by lazy {
+        DefaultConfigRepository(
+            configApi = apiClient.configApi,
             json = apiClient.json
         )
     }
