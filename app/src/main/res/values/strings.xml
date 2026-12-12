@@ -123,9 +123,42 @@
     <string name="source_detail_start_analysis">Buat Analisis Baru</string>
     <string name="source_detail_create_config">Buat Konfigurasi</string>
 
+    <!-- Konfigurasi Analisis -->
+    <string name="configs_title">Konfigurasi Analisis</string>
+    <string name="configs_search_hint">Cari nama konfigurasi…</string>
+    <string name="configs_empty_title">Belum ada konfigurasi</string>
+    <string name="configs_empty_desc">Buat konfigurasi kolom kunci dan aturan normalisasi agar dapat dipakai ulang.</string>
+    <string name="configs_add_btn">Tambah Konfigurasi</string>
+    <string name="config_badge_case">Abaikan kapital</string>
+    <string name="config_badge_trim">Hapus spasi</string>
+    <string name="config_columns_label">Kolom kunci: %1$s</string>
+    <string name="config_edit">Ubah konfigurasi</string>
+    <string name="config_delete">Hapus konfigurasi</string>
+    <string name="config_delete_title">Hapus konfigurasi?</string>
+    <string name="config_delete_message">Konfigurasi \"%1$s\" akan dihapus. Analisis dan laporan yang sudah dibuat tidak akan ikut berubah.</string>
+    <string name="config_form_create_title">Buat Konfigurasi</string>
+    <string name="config_form_edit_title">Ubah Konfigurasi</string>
+    <string name="config_name_label">Nama Konfigurasi</string>
+    <string name="config_name_hint">Contoh: Cek Email Duplikat</string>
+    <string name="config_source_picker_label">Pilih Sumber Referensi Kolom</string>
+    <string name="config_source_picker_placeholder">Pilih sumber data…</string>
+    <string name="config_source_no_sources">Belum ada sumber data. Anda tetap bisa menambahkan nama kolom secara manual.</string>
+    <string name="config_key_columns_section">Kolom Kunci</string>
+    <string name="config_key_columns_hint">Ketuk kolom dari sumber data di atas atau tambahkan secara manual.</string>
+    <string name="config_custom_column_label">Nama kolom manual</string>
+    <string name="config_add_column_btn">Tambah</string>
+    <string name="config_selected_columns_label">Kolom terpilih (%1$d)</string>
+    <string name="config_rules_section">Aturan Normalisasi</string>
+    <string name="config_rule_case_title">Abaikan huruf besar/kecil</string>
+    <string name="config_rule_case_desc">Menyamakan nilai seperti \"Budi\" dan \"budi\".</string>
+    <string name="config_rule_trim_title">Hapus spasi di awal &amp; akhir</string>
+    <string name="config_rule_trim_desc">Membersihkan spasi berlebih sebelum membandingkan nilai.</string>
+    <string name="config_save_btn">Simpan Konfigurasi</string>
+    <string name="config_update_btn">Simpan Perubahan</string>
+    <string name="error_config_name_empty">Nama konfigurasi wajib diisi.</string>
+    <string name="error_config_columns_empty">Pilih minimal satu kolom kunci.</string>
+
     <!-- Placeholder navigasi sementara -->
-    <string name="placeholder_configs_title">Konfigurasi</string>
-    <string name="placeholder_configs_desc">Fitur CRUDS konfigurasi kolom kunci akan dibangun pada Fase 4.</string>
     <string name="placeholder_analyses_title">Analisis</string>
     <string name="placeholder_analyses_desc">Fitur analisis baru, persetujuan AI, dan polling status akan dibangun pada Fase 5.</string>
     <string name="placeholder_reports_title">Laporan</string>
