@@ -12,6 +12,11 @@ object AdoubleeRoutes {
     const val SOURCE_DETAIL = "sources/{$SOURCE_DETAIL_ARG_ID}"
 
     const val CONFIGS = "configs"
+    const val CONFIG_ARG_ID = "configId"
+    const val CONFIG_ARG_SOURCE_ID = "sourceId"
+    const val CONFIG_CREATE = "configs/new?$CONFIG_ARG_SOURCE_ID={$CONFIG_ARG_SOURCE_ID}"
+    const val CONFIG_EDIT = "configs/{$CONFIG_ARG_ID}/edit"
+
     const val ANALYSES = "analyses"
     const val REPORTS = "reports"
     const val SHARES = "shares"
@@ -22,5 +27,7 @@ object AdoubleeRoutes {
     const val GUEST_SHARE = "guest_share/{$GUEST_SHARE_ARG_TOKEN}"
 
     fun sourceDetail(id: Long): String = "sources/$id"
+    fun configCreate(sourceId: Long = -1L): String = "configs/new?$CONFIG_ARG_SOURCE_ID=$sourceId"
+    fun configEdit(configId: Long): String = "configs/$configId/edit"
     fun guestShare(token: String): String = "guest_share/$token"
 }
