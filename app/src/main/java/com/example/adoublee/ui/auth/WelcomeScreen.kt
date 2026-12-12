@@ -123,10 +123,8 @@ fun WelcomeScreen(
         GuestTokenDialog(
             onOpenToken = { rawInput ->
                 val token = extractShareToken(rawInput)
-                if (token.isNotBlank()) {
-                    showGuestDialog = false
-                    onGuestLinkClick(token)
-                }
+                showGuestDialog = false
+                onGuestLinkClick(token)
             },
             onDismiss = { showGuestDialog = false }
         )
@@ -139,6 +137,7 @@ private fun GuestTokenDialog(
     onDismiss: () -> Unit
 ) {
     var input by remember { mutableStateOf("") }
+    var showError by remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -146,15 +145,30 @@ private fun GuestTokenDialog(
         text = {
             OutlinedTextField(
                 value = input,
-                onValueChange = { input = it },
+                onValueChange = {
+                    input = it
+                    showError = false
+                },
                 singleLine = true,
+                isError = showError,
+                supportingText = if (showError) {
+                    { Text(text = stringResource(R.string.error_guest_token_invalid)) }
+                } else {
+                    null
+                },
                 label = { Text(text = stringResource(R.string.guest_link_dialog_hint)) },
                 modifier = Modifier.fillMaxWidth()
             )
         },
         confirmButton = {
             TextButton(
-                onClick = { onOpenToken(input) },
+                onClick = {
+                    if (isValidGuestTokenInput(input)) {
+                        onOpenToken(input)
+                    } else {
+                        showError = true
+                    }
+                },
                 enabled = input.isNotBlank(),
                 colors = ButtonDefaults.textButtonColors(
                     contentColor = MaterialTheme.colorScheme.tertiary
@@ -186,9 +200,25 @@ internal fun extractShareToken(raw: String): String {
 }
 
 private val EMAIL_REGEX = Regex("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")
+private val TOKEN_REGEX = Regex("^[A-Za-z0-9_-]{32,}$")
 
 internal fun isValidEmail(email: String): Boolean {
     return EMAIL_REGEX.matches(email.trim())
+}
+
+/** Sesuai REQ-TMU-01: menerima URL tautan lengkap atau token minimal 32 karakter alfanumerik. */
+internal fun isValidGuestTokenInput(raw: String): Boolean {
+    val trimmed = raw.trim()
+    if (trimmed.isEmpty()) return false
+    val isUrl = trimmed.startsWith("https://", ignoreCase = true) ||
+        trimmed.startsWith("http://", ignoreCase = true) ||
+        trimmed.startsWith("adoublee://", ignoreCase = true)
+    val extracted = extractShareToken(trimmed)
+    return if (isUrl) {
+        extracted.isNotBlank() && extracted != trimmed
+    } else {
+        TOKEN_REGEX.matches(extracted)
+    }
 }
 
 @Preview(showBackground = true)

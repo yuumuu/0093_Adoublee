@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +45,8 @@ import com.example.adoublee.ui.components.SearchBarField
 import com.example.adoublee.ui.components.StatusBadge
 import com.example.adoublee.ui.components.StatusTone
 import com.example.adoublee.ui.theme.AdoubleeTheme
+import com.example.adoublee.ui.theme.HoneyAmber
+import com.example.adoublee.ui.theme.NeutralTextPrimaryLight
 import com.example.adoublee.ui.theme.TabularNumberStyle
 import com.example.adoublee.util.DateFormatter
 import com.example.adoublee.viewmodel.SourcesListData
@@ -68,6 +71,9 @@ fun SourcesListScreen(
         topBar = {
             TopAppBar(
                 title = { Text(text = stringResource(R.string.sources_title)) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                ),
                 actions = {
                     IconButton(onClick = onRefresh) {
                         Icon(
@@ -81,8 +87,8 @@ fun SourcesListScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onAddSourceClick,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
+                containerColor = HoneyAmber,
+                contentColor = NeutralTextPrimaryLight
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Add,

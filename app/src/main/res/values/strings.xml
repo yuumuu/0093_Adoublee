@@ -53,6 +53,7 @@
     <string name="error_password_mismatch">Konfirmasi kata sandi tidak cocok.</string>
     <string name="error_url_https">Tautan wajib diawali dengan https://</string>
     <string name="error_source_name_empty">Nama sumber tidak boleh kosong.</string>
+    <string name="error_guest_token_invalid">Masukkan tautan lengkap atau token minimal 32 karakter alfanumerik.</string>
 
     <!-- Sesi -->
     <string name="label_checking_session">Memeriksa sesi…</string>

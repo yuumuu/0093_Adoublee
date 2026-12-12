@@ -29,6 +29,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,6 +55,8 @@ import com.example.adoublee.ui.components.SearchBarField
 import com.example.adoublee.ui.components.StatusBadge
 import com.example.adoublee.ui.components.StatusTone
 import com.example.adoublee.ui.theme.AdoubleeTheme
+import com.example.adoublee.ui.theme.HoneyAmber
+import com.example.adoublee.ui.theme.NeutralTextPrimaryLight
 import com.example.adoublee.viewmodel.ConfigsListData
 import com.example.adoublee.viewmodel.UiState
 
@@ -89,6 +92,9 @@ fun ConfigsListScreen(
         topBar = {
             TopAppBar(
                 title = { Text(text = stringResource(R.string.configs_title)) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                ),
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
                         Icon(
@@ -110,8 +116,8 @@ fun ConfigsListScreen(
         floatingActionButton = {
             FloatingActionButton(
                 onClick = onAddConfigClick,
-                containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = MaterialTheme.colorScheme.onPrimary
+                containerColor = HoneyAmber,
+                contentColor = NeutralTextPrimaryLight
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Add,
