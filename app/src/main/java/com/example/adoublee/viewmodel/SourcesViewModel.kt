@@ -22,7 +22,8 @@ data class SourcesListData(
 )
 
 class SourcesViewModel(
-    private val sourceRepository: SourceRepository
+    private val sourceRepository: SourceRepository,
+    autoLoad: Boolean = true
 ) : ViewModel() {
 
     private val _listState = MutableStateFlow<UiState<SourcesListData>>(UiState.Loading)
@@ -44,12 +45,33 @@ class SourcesViewModel(
     val deleteState: StateFlow<UiState<Unit>?> = _deleteState.asStateFlow()
 
     private var searchJob: Job? = null
+    private var hasLoaded = false
 
     init {
-        loadSources()
+        if (autoLoad) {
+            loadSources()
+        }
+    }
+
+    fun ensureLoaded() {
+        if (!hasLoaded || _listState.value is UiState.Error) {
+            loadSources()
+        }
+    }
+
+    fun resetState() {
+        searchJob?.cancel()
+        hasLoaded = false
+        _searchQuery.value = ""
+        _selectedType.value = null
+        _listState.value = UiState.Loading
+        _detailState.value = UiState.Loading
+        _actionState.value = null
+        _deleteState.value = null
     }
 
     fun loadSources() {
+        hasLoaded = true
         viewModelScope.launch {
             _listState.value = UiState.Loading
             val result = sourceRepository.getSources(
@@ -192,12 +214,16 @@ class SourcesViewModel(
         private const val PAGE_SIZE = 20
         private const val SEARCH_DEBOUNCE_MS = 350L
 
-        fun factory(container: AppContainer): ViewModelProvider.Factory {
+        fun factory(
+            container: AppContainer,
+            autoLoad: Boolean = false
+        ): ViewModelProvider.Factory {
             return object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
                     return SourcesViewModel(
-                        sourceRepository = container.sourceRepository
+                        sourceRepository = container.sourceRepository,
+                        autoLoad = autoLoad
                     ) as T
                 }
             }

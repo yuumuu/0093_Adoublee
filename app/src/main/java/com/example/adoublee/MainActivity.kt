@@ -8,15 +8,20 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.example.adoublee.navigation.AdoubleeNavHost
 import com.example.adoublee.ui.theme.AdoubleeTheme
 
 class MainActivity : ComponentActivity() {
+    private var guestTokenState by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        val guestToken = extractGuestTokenFromIntent(intent)
+        guestTokenState = extractGuestTokenFromIntent(intent)
 
         setContent {
             AdoubleeTheme {
@@ -24,9 +29,20 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    AdoubleeNavHost(initialGuestToken = guestToken)
+                    AdoubleeNavHost(
+                        initialGuestToken = guestTokenState,
+                        onGuestTokenConsumed = { guestTokenState = null }
+                    )
                 }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        extractGuestTokenFromIntent(intent)?.let { token ->
+            guestTokenState = token
         }
     }
 

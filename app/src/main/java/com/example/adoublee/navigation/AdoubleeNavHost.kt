@@ -57,25 +57,21 @@ import com.example.adoublee.viewmodel.UiState
 fun AdoubleeNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
-    initialGuestToken: String? = null
+    initialGuestToken: String? = null,
+    onGuestTokenConsumed: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val appContainer = (context.applicationContext as AdoubleeApplication).container
     val authViewModel: AuthViewModel = viewModel(factory = AuthViewModel.factory(appContainer))
+    val sourcesViewModel: SourcesViewModel =
+        viewModel(factory = SourcesViewModel.factory(appContainer, autoLoad = false))
+    val configsViewModel: ConfigsViewModel =
+        viewModel(factory = ConfigsViewModel.factory(appContainer, autoLoad = false))
 
     val sessionState by authViewModel.sessionState.collectAsStateWithLifecycle()
     val authActionState by authViewModel.authActionState.collectAsStateWithLifecycle()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
-
-    // Deep link tamu selalu dapat dibuka tanpa memerlukan login.
-    LaunchedEffect(initialGuestToken) {
-        if (!initialGuestToken.isNullOrBlank()) {
-            navController.navigate(AdoubleeRoutes.guestShare(initialGuestToken)) {
-                launchSingleTop = true
-            }
-        }
-    }
 
     LaunchedEffect(sessionState) {
         when (val state = sessionState) {
@@ -91,6 +87,8 @@ fun AdoubleeNavHost(
                 }
             }
             is SessionState.Unauthenticated -> {
+                sourcesViewModel.resetState()
+                configsViewModel.resetState()
                 val isPublicRoute = currentRoute == AdoubleeRoutes.WELCOME ||
                     currentRoute == AdoubleeRoutes.LOGIN ||
                     currentRoute == AdoubleeRoutes.REGISTER ||
@@ -118,10 +116,21 @@ fun AdoubleeNavHost(
         return
     }
 
-    val startDestination = when {
-        !initialGuestToken.isNullOrBlank() -> AdoubleeRoutes.GUEST_SHARE
-        sessionState is SessionState.Authenticated -> AdoubleeRoutes.HOME
-        else -> AdoubleeRoutes.WELCOME
+    // Jangan pernah pakai route literal "guest_share/{token}" sebagai startDestination
+    val startDestination = if (sessionState is SessionState.Authenticated) {
+        AdoubleeRoutes.HOME
+    } else {
+        AdoubleeRoutes.WELCOME
+    }
+
+    // Deep link tamu langsung dibuka setelah NavHost terpasang lalu token dikonsumsi.
+    LaunchedEffect(initialGuestToken) {
+        if (!initialGuestToken.isNullOrBlank()) {
+            navController.navigate(AdoubleeRoutes.guestShare(initialGuestToken)) {
+                launchSingleTop = true
+            }
+            onGuestTokenConsumed()
+        }
     }
 
     val actionError = (authActionState as? UiState.Error)?.message
@@ -153,12 +162,6 @@ fun AdoubleeNavHost(
         } else {
             Modifier
         }
-
-        // ViewModel dipakai bersama agar daftar tersinkronisasi setelah tambah/ubah/hapus.
-        val sourcesViewModel: SourcesViewModel =
-            viewModel(factory = SourcesViewModel.factory(appContainer))
-        val configsViewModel: ConfigsViewModel =
-            viewModel(factory = ConfigsViewModel.factory(appContainer))
 
         NavHost(
             navController = navController,
@@ -261,6 +264,9 @@ fun AdoubleeNavHost(
             }
 
             composable(route = AdoubleeRoutes.SOURCES) {
+                LaunchedEffect(Unit) {
+                    sourcesViewModel.ensureLoaded()
+                }
                 val listState by sourcesViewModel.listState.collectAsStateWithLifecycle()
                 val searchQuery by sourcesViewModel.searchQuery.collectAsStateWithLifecycle()
                 val selectedType by sourcesViewModel.selectedType.collectAsStateWithLifecycle()
@@ -363,6 +369,9 @@ fun AdoubleeNavHost(
             }
 
             composable(route = AdoubleeRoutes.CONFIGS) {
+                LaunchedEffect(Unit) {
+                    configsViewModel.ensureLoaded()
+                }
                 val listState by configsViewModel.listState.collectAsStateWithLifecycle()
                 val searchQuery by configsViewModel.searchQuery.collectAsStateWithLifecycle()
                 val deleteState by configsViewModel.deleteState.collectAsStateWithLifecycle()

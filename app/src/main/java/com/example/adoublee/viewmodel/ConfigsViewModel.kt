@@ -24,7 +24,8 @@ data class ConfigsListData(
 
 class ConfigsViewModel(
     private val configRepository: ConfigRepository,
-    private val sourceRepository: SourceRepository
+    private val sourceRepository: SourceRepository,
+    autoLoad: Boolean = true
 ) : ViewModel() {
 
     private val _listState = MutableStateFlow<UiState<ConfigsListData>>(UiState.Loading)
@@ -46,12 +47,33 @@ class ConfigsViewModel(
     val deleteState: StateFlow<UiState<Unit>?> = _deleteState.asStateFlow()
 
     private var searchJob: Job? = null
+    private var hasLoaded = false
 
     init {
-        loadConfigs()
+        if (autoLoad) {
+            loadConfigs()
+        }
+    }
+
+    fun ensureLoaded() {
+        if (!hasLoaded || _listState.value is UiState.Error) {
+            loadConfigs()
+        }
+    }
+
+    fun resetState() {
+        searchJob?.cancel()
+        hasLoaded = false
+        _searchQuery.value = ""
+        _listState.value = UiState.Loading
+        _availableSources.value = emptyList()
+        _editingConfig.value = null
+        _saveState.value = null
+        _deleteState.value = null
     }
 
     fun loadConfigs() {
+        hasLoaded = true
         viewModelScope.launch {
             _listState.value = UiState.Loading
             val result = configRepository.getConfigs(
@@ -135,10 +157,9 @@ class ConfigsViewModel(
         loadAvailableSources()
         val cached = (_listState.value as? UiState.Success)?.data?.items
             ?.firstOrNull { it.id == configId }
-        if (cached != null) {
-            _editingConfig.value = cached
-            return
-        }
+        _editingConfig.value = cached
+        if (cached != null) return
+
         viewModelScope.launch {
             when (val result = configRepository.getConfig(configId)) {
                 is ApiResult.Success -> _editingConfig.value = result.data
@@ -202,13 +223,17 @@ class ConfigsViewModel(
         private const val SOURCES_LIMIT = 50
         private const val SEARCH_DEBOUNCE_MS = 350L
 
-        fun factory(container: AppContainer): ViewModelProvider.Factory {
+        fun factory(
+            container: AppContainer,
+            autoLoad: Boolean = false
+        ): ViewModelProvider.Factory {
             return object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
                     return ConfigsViewModel(
                         configRepository = container.configRepository,
-                        sourceRepository = container.sourceRepository
+                        sourceRepository = container.sourceRepository,
+                        autoLoad = autoLoad
                     ) as T
                 }
             }
