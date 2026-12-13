@@ -213,11 +213,12 @@ internal fun isValidGuestTokenInput(raw: String): Boolean {
     val isUrl = trimmed.startsWith("https://", ignoreCase = true) ||
         trimmed.startsWith("http://", ignoreCase = true) ||
         trimmed.startsWith("adoublee://", ignoreCase = true)
-    val extracted = extractShareToken(trimmed)
     return if (isUrl) {
-        extracted.isNotBlank() && extracted != trimmed
+        val hasSharePath = trimmed.contains("/shares/") || trimmed.contains("/share/")
+        val extracted = extractShareToken(trimmed)
+        hasSharePath && extracted.isNotBlank()
     } else {
-        TOKEN_REGEX.matches(extracted)
+        TOKEN_REGEX.matches(trimmed.trim('/'))
     }
 }
 
