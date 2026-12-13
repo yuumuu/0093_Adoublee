@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -28,25 +29,15 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
 import com.example.adoublee.AdoubleeApplication
 import com.example.adoublee.R
 import com.example.adoublee.data.storage.SessionState
-import com.example.adoublee.ui.auth.LoginScreen
-import com.example.adoublee.ui.auth.RegisterScreen
-import com.example.adoublee.ui.auth.WelcomeScreen
 import com.example.adoublee.ui.components.LoadingView
-import com.example.adoublee.ui.configs.ConfigFormScreen
-import com.example.adoublee.ui.configs.ConfigsListScreen
 import com.example.adoublee.ui.home.HomeScreen
-import com.example.adoublee.ui.sources.AddSourceScreen
-import com.example.adoublee.ui.sources.SourceDetailScreen
-import com.example.adoublee.ui.sources.SourcesListScreen
 import com.example.adoublee.viewmodel.AuthViewModel
 import com.example.adoublee.viewmodel.ConfigsViewModel
 import com.example.adoublee.viewmodel.HomeViewModel
@@ -116,14 +107,12 @@ fun AdoubleeNavHost(
         return
     }
 
-    // Jangan pernah pakai route literal "guest_share/{token}" sebagai startDestination
     val startDestination = if (sessionState is SessionState.Authenticated) {
         AdoubleeRoutes.HOME
     } else {
         AdoubleeRoutes.WELCOME
     }
 
-    // Deep link tamu langsung dibuka setelah NavHost terpasang lalu token dikonsumsi.
     LaunchedEffect(initialGuestToken) {
         if (!initialGuestToken.isNullOrBlank()) {
             navController.navigate(AdoubleeRoutes.guestShare(initialGuestToken)) {
@@ -133,11 +122,7 @@ fun AdoubleeNavHost(
         }
     }
 
-    val actionError = (authActionState as? UiState.Error)?.message
-    val sessionError = (sessionState as? SessionState.Unauthenticated)?.message
-    val isAuthLoading = authActionState is UiState.Loading
     val showBottomBar = shouldShowBottomBar(currentRoute) && sessionState is SessionState.Authenticated
-
     val navigateToTopLevelTab: (String) -> Unit = { route ->
         navController.navigate(route) {
             popUpTo(AdoubleeRoutes.HOME) { saveState = true }
@@ -168,74 +153,13 @@ fun AdoubleeNavHost(
             startDestination = startDestination,
             modifier = navModifier
         ) {
-            composable(route = AdoubleeRoutes.WELCOME) {
-                WelcomeScreen(
-                    onLoginClick = {
-                        authViewModel.clearError()
-                        navController.navigate(AdoubleeRoutes.LOGIN)
-                    },
-                    onRegisterClick = {
-                        authViewModel.clearError()
-                        navController.navigate(AdoubleeRoutes.REGISTER)
-                    },
-                    onGuestLinkClick = { token ->
-                        navController.navigate(AdoubleeRoutes.guestShare(token))
-                    }
-                )
-            }
-
-            composable(route = AdoubleeRoutes.LOGIN) {
-                LoginScreen(
-                    isLoading = isAuthLoading,
-                    errorMessage = actionError ?: sessionError,
-                    onLoginSubmit = { email, password ->
-                        authViewModel.login(email = email, password = password)
-                    },
-                    onNavigateToRegister = {
-                        authViewModel.clearError()
-                        navController.navigate(AdoubleeRoutes.REGISTER) {
-                            popUpTo(AdoubleeRoutes.LOGIN) { inclusive = true }
-                        }
-                    },
-                    onBackClick = {
-                        authViewModel.clearError()
-                        if (!navController.popBackStack()) {
-                            navController.navigate(AdoubleeRoutes.WELCOME) {
-                                popUpTo(0) { inclusive = true }
-                            }
-                        }
-                    }
-                )
-            }
-
-            composable(route = AdoubleeRoutes.REGISTER) {
-                RegisterScreen(
-                    isLoading = isAuthLoading,
-                    errorMessage = actionError,
-                    onRegisterSubmit = { name, email, password, confirmPassword ->
-                        authViewModel.register(
-                            name = name,
-                            email = email,
-                            password = password,
-                            passwordConfirmation = confirmPassword
-                        )
-                    },
-                    onNavigateToLogin = {
-                        authViewModel.clearError()
-                        navController.navigate(AdoubleeRoutes.LOGIN) {
-                            popUpTo(AdoubleeRoutes.REGISTER) { inclusive = true }
-                        }
-                    },
-                    onBackClick = {
-                        authViewModel.clearError()
-                        if (!navController.popBackStack()) {
-                            navController.navigate(AdoubleeRoutes.WELCOME) {
-                                popUpTo(0) { inclusive = true }
-                            }
-                        }
-                    }
-                )
-            }
+            authNavGraph(
+                navController = navController,
+                authViewModel = authViewModel,
+                isAuthLoading = authActionState is UiState.Loading,
+                actionError = (authActionState as? UiState.Error)?.message,
+                sessionError = (sessionState as? SessionState.Unauthenticated)?.message
+            )
 
             composable(route = AdoubleeRoutes.HOME) {
                 val homeViewModel: HomeViewModel = viewModel(factory = HomeViewModel.factory(appContainer))
@@ -263,244 +187,17 @@ fun AdoubleeNavHost(
                 )
             }
 
-            composable(route = AdoubleeRoutes.SOURCES) {
-                LaunchedEffect(Unit) {
-                    sourcesViewModel.ensureLoaded()
-                }
-                val listState by sourcesViewModel.listState.collectAsStateWithLifecycle()
-                val searchQuery by sourcesViewModel.searchQuery.collectAsStateWithLifecycle()
-                val selectedType by sourcesViewModel.selectedType.collectAsStateWithLifecycle()
+            sourcesNavGraph(
+                navController = navController,
+                sourcesViewModel = sourcesViewModel,
+                configsViewModel = configsViewModel,
+                onNavigateToAnalyses = { navigateToTopLevelTab(AdoubleeRoutes.ANALYSES) }
+            )
 
-                SourcesListScreen(
-                    uiState = listState,
-                    searchQuery = searchQuery,
-                    selectedType = selectedType,
-                    onSearchQueryChange = sourcesViewModel::onSearchQueryChange,
-                    onTypeFilterChange = sourcesViewModel::onTypeFilterChange,
-                    onRefresh = { sourcesViewModel.loadSources() },
-                    onLoadMore = { sourcesViewModel.loadMoreSources() },
-                    onAddSourceClick = {
-                        sourcesViewModel.clearActionState()
-                        navController.navigate(AdoubleeRoutes.ADD_SOURCE)
-                    },
-                    onSourceClick = { id -> navController.navigate(AdoubleeRoutes.sourceDetail(id)) }
-                )
-            }
-
-            composable(route = AdoubleeRoutes.ADD_SOURCE) {
-                val actionState by sourcesViewModel.actionState.collectAsStateWithLifecycle()
-
-                LaunchedEffect(actionState) {
-                    if (actionState is UiState.Success) {
-                        val created = (actionState as UiState.Success).data
-                        sourcesViewModel.clearActionState()
-                        sourcesViewModel.loadSources()
-                        navController.navigate(AdoubleeRoutes.sourceDetail(created.id)) {
-                            popUpTo(AdoubleeRoutes.ADD_SOURCE) { inclusive = true }
-                        }
-                    }
-                }
-
-                AddSourceScreen(
-                    isLoading = actionState is UiState.Loading,
-                    errorMessage = (actionState as? UiState.Error)?.message,
-                    onUploadFile = sourcesViewModel::uploadFile,
-                    onCreateLink = sourcesViewModel::createLink,
-                    onBackClick = {
-                        sourcesViewModel.clearActionState()
-                        navController.popBackStack()
-                    }
-                )
-            }
-
-            composable(
-                route = AdoubleeRoutes.SOURCE_DETAIL,
-                arguments = listOf(
-                    navArgument(AdoubleeRoutes.SOURCE_DETAIL_ARG_ID) {
-                        type = NavType.LongType
-                    }
-                )
-            ) { backStackEntry ->
-                val sourceId = backStackEntry.arguments
-                    ?.getLong(AdoubleeRoutes.SOURCE_DETAIL_ARG_ID) ?: return@composable
-                val detailState by sourcesViewModel.detailState.collectAsStateWithLifecycle()
-                val actionState by sourcesViewModel.actionState.collectAsStateWithLifecycle()
-                val deleteState by sourcesViewModel.deleteState.collectAsStateWithLifecycle()
-
-                LaunchedEffect(sourceId) {
-                    sourcesViewModel.clearActionState()
-                    sourcesViewModel.clearDeleteState()
-                    sourcesViewModel.loadSourceDetail(sourceId)
-                }
-
-                LaunchedEffect(deleteState) {
-                    if (deleteState is UiState.Success) {
-                        sourcesViewModel.clearDeleteState()
-                        sourcesViewModel.loadSources()
-                        navController.popBackStack()
-                    }
-                }
-
-                val feedbackMessage = (actionState as? UiState.Error)?.message
-                    ?: (deleteState as? UiState.Error)?.message
-
-                SourceDetailScreen(
-                    uiState = detailState,
-                    feedbackMessage = feedbackMessage,
-                    onFeedbackShown = {
-                        sourcesViewModel.clearActionState()
-                        sourcesViewModel.clearDeleteState()
-                    },
-                    onRetry = { sourcesViewModel.loadSourceDetail(sourceId) },
-                    onRenameSubmit = { newName ->
-                        sourcesViewModel.renameSource(sourceId, newName)
-                    },
-                    onDeleteConfirm = { sourcesViewModel.deleteSource(sourceId) },
-                    onStartAnalysisClick = { navigateToTopLevelTab(AdoubleeRoutes.ANALYSES) },
-                    onCreateConfigClick = { id ->
-                        configsViewModel.prepareCreate()
-                        navController.navigate(AdoubleeRoutes.configCreate(id))
-                    },
-                    onBackClick = {
-                        sourcesViewModel.loadSources()
-                        navController.popBackStack()
-                    }
-                )
-            }
-
-            composable(route = AdoubleeRoutes.CONFIGS) {
-                LaunchedEffect(Unit) {
-                    configsViewModel.ensureLoaded()
-                }
-                val listState by configsViewModel.listState.collectAsStateWithLifecycle()
-                val searchQuery by configsViewModel.searchQuery.collectAsStateWithLifecycle()
-                val deleteState by configsViewModel.deleteState.collectAsStateWithLifecycle()
-
-                LaunchedEffect(deleteState) {
-                    if (deleteState is UiState.Success) {
-                        configsViewModel.clearDeleteState()
-                        configsViewModel.loadConfigs()
-                    }
-                }
-
-                ConfigsListScreen(
-                    uiState = listState,
-                    searchQuery = searchQuery,
-                    feedbackMessage = (deleteState as? UiState.Error)?.message,
-                    onFeedbackShown = { configsViewModel.clearDeleteState() },
-                    onSearchQueryChange = configsViewModel::onSearchQueryChange,
-                    onRefresh = { configsViewModel.loadConfigs() },
-                    onLoadMore = { configsViewModel.loadMoreConfigs() },
-                    onAddConfigClick = {
-                        configsViewModel.prepareCreate()
-                        navController.navigate(AdoubleeRoutes.configCreate())
-                    },
-                    onEditConfigClick = { configId ->
-                        configsViewModel.prepareEdit(configId)
-                        navController.navigate(AdoubleeRoutes.configEdit(configId))
-                    },
-                    onDeleteConfigConfirm = { configId ->
-                        configsViewModel.deleteConfig(configId)
-                    },
-                    onBackClick = { navController.popBackStack() }
-                )
-            }
-
-            composable(
-                route = AdoubleeRoutes.CONFIG_CREATE,
-                arguments = listOf(
-                    navArgument(AdoubleeRoutes.CONFIG_ARG_SOURCE_ID) {
-                        type = NavType.LongType
-                        defaultValue = -1L
-                    }
-                )
-            ) { backStackEntry ->
-                val rawSourceId = backStackEntry.arguments
-                    ?.getLong(AdoubleeRoutes.CONFIG_ARG_SOURCE_ID) ?: -1L
-                val availableSources by configsViewModel.availableSources.collectAsStateWithLifecycle()
-                val saveState by configsViewModel.saveState.collectAsStateWithLifecycle()
-
-                LaunchedEffect(Unit) {
-                    configsViewModel.prepareCreate()
-                }
-
-                LaunchedEffect(saveState) {
-                    if (saveState is UiState.Success) {
-                        configsViewModel.clearSaveState()
-                        configsViewModel.loadConfigs()
-                        navController.popBackStack()
-                    }
-                }
-
-                ConfigFormScreen(
-                    editingConfig = null,
-                    availableSources = availableSources,
-                    preselectedSourceId = rawSourceId.takeIf { it > 0L },
-                    isLoading = saveState is UiState.Loading,
-                    errorMessage = (saveState as? UiState.Error)?.message,
-                    onSaveSubmit = { name, columns, normalizeCase, normalizeTrim ->
-                        configsViewModel.saveConfig(
-                            id = null,
-                            name = name,
-                            keyColumns = columns,
-                            normalizeCase = normalizeCase,
-                            normalizeTrim = normalizeTrim
-                        )
-                    },
-                    onBackClick = {
-                        configsViewModel.clearSaveState()
-                        navController.popBackStack()
-                    }
-                )
-            }
-
-            composable(
-                route = AdoubleeRoutes.CONFIG_EDIT,
-                arguments = listOf(
-                    navArgument(AdoubleeRoutes.CONFIG_ARG_ID) {
-                        type = NavType.LongType
-                    }
-                )
-            ) { backStackEntry ->
-                val configId = backStackEntry.arguments
-                    ?.getLong(AdoubleeRoutes.CONFIG_ARG_ID) ?: return@composable
-                val editingConfig by configsViewModel.editingConfig.collectAsStateWithLifecycle()
-                val availableSources by configsViewModel.availableSources.collectAsStateWithLifecycle()
-                val saveState by configsViewModel.saveState.collectAsStateWithLifecycle()
-
-                LaunchedEffect(configId) {
-                    configsViewModel.prepareEdit(configId)
-                }
-
-                LaunchedEffect(saveState) {
-                    if (saveState is UiState.Success) {
-                        configsViewModel.clearSaveState()
-                        configsViewModel.loadConfigs()
-                        navController.popBackStack()
-                    }
-                }
-
-                ConfigFormScreen(
-                    editingConfig = editingConfig,
-                    availableSources = availableSources,
-                    preselectedSourceId = null,
-                    isLoading = saveState is UiState.Loading,
-                    errorMessage = (saveState as? UiState.Error)?.message,
-                    onSaveSubmit = { name, columns, normalizeCase, normalizeTrim ->
-                        configsViewModel.saveConfig(
-                            id = configId,
-                            name = name,
-                            keyColumns = columns,
-                            normalizeCase = normalizeCase,
-                            normalizeTrim = normalizeTrim
-                        )
-                    },
-                    onBackClick = {
-                        configsViewModel.clearSaveState()
-                        navController.popBackStack()
-                    }
-                )
-            }
+            configsNavGraph(
+                navController = navController,
+                configsViewModel = configsViewModel
+            )
 
             composable(route = AdoubleeRoutes.ANALYSES) {
                 PlaceholderScreen(
@@ -540,43 +237,13 @@ fun AdoubleeNavHost(
                     onActionClick = { authViewModel.logout() }
                 )
             }
-
-            composable(
-                route = AdoubleeRoutes.GUEST_SHARE,
-                arguments = listOf(
-                    navArgument(AdoubleeRoutes.GUEST_SHARE_ARG_TOKEN) {
-                        type = NavType.StringType
-                    }
-                )
-            ) { backStackEntry ->
-                val token = backStackEntry.arguments
-                    ?.getString(AdoubleeRoutes.GUEST_SHARE_ARG_TOKEN)
-                    ?: initialGuestToken.orEmpty()
-                val description = if (token.isNotBlank()) {
-                    stringResource(R.string.placeholder_guest_desc, token)
-                } else {
-                    stringResource(R.string.placeholder_guest_empty)
-                }
-
-                PlaceholderScreen(
-                    title = stringResource(R.string.placeholder_guest_title),
-                    description = description,
-                    onBackClick = {
-                        if (!navController.popBackStack()) {
-                            navController.navigate(AdoubleeRoutes.WELCOME) {
-                                popUpTo(0) { inclusive = true }
-                            }
-                        }
-                    }
-                )
-            }
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PlaceholderScreen(
+internal fun PlaceholderScreen(
     title: String,
     description: String,
     onBackClick: (() -> Unit)? = null,
@@ -587,6 +254,9 @@ private fun PlaceholderScreen(
         topBar = {
             TopAppBar(
                 title = { Text(text = title) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background
+                ),
                 navigationIcon = {
                     if (onBackClick != null) {
                         IconButton(onClick = onBackClick) {
