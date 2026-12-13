@@ -79,6 +79,7 @@ class ApiClient(
     val authApi: AuthApi = retrofit.create(AuthApi::class.java)
     val sourceApi: SourceApi = retrofit.create(SourceApi::class.java)
     val configApi: ConfigApi = retrofit.create(ConfigApi::class.java)
+    val analysisApi: AnalysisApi = retrofit.create(AnalysisApi::class.java)
     val reportApi: ReportApi = retrofit.create(ReportApi::class.java)
 
     companion object {
