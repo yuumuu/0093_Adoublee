@@ -159,9 +159,54 @@
     <string name="error_config_name_empty">Nama konfigurasi wajib diisi.</string>
     <string name="error_config_columns_empty">Pilih minimal satu kolom kunci.</string>
 
+    <!-- Analisis Duplikasi -->
+    <string name="analyses_title">Analisis</string>
+    <string name="analyses_empty_title">Belum ada analisis</string>
+    <string name="analyses_empty_desc">Pilih sumber data dan konfigurasi untuk mendeteksi baris duplikat dengan ringkasan AI.</string>
+    <string name="analyses_add_btn">Analisis Baru</string>
+    <string name="analysis_default_label">Analisis #%1$d</string>
+    <string name="status_queued">Antre</string>
+    <string name="status_processing">Diproses</string>
+    <string name="status_done">Selesai</string>
+    <string name="status_failed">Gagal</string>
+    <string name="ai_status_pending">AI: Menunggu</string>
+    <string name="ai_status_ok">AI: Selesai</string>
+    <string name="ai_status_failed">AI: Gagal</string>
+    <string name="ai_status_quota">AI: Kuota Habis</string>
+    <string name="new_analysis_title">Analisis Baru</string>
+    <string name="new_analysis_source_label">Sumber Data</string>
+    <string name="new_analysis_source_placeholder">Pilih sumber data…</string>
+    <string name="new_analysis_config_label">Konfigurasi Analisis</string>
+    <string name="new_analysis_config_placeholder">Pilih konfigurasi…</string>
+    <string name="new_analysis_no_sources">Belum ada sumber data. Tambahkan sumber terlebih dahulu.</string>
+    <string name="new_analysis_no_configs">Belum ada konfigurasi. Buat konfigurasi kolom kunci terlebih dahulu.</string>
+    <string name="new_analysis_add_source_action">Tambah Sumber</string>
+    <string name="new_analysis_add_config_action">Buat Konfigurasi</string>
+    <string name="new_analysis_start_btn">Mulai Analisis</string>
+    <string name="ai_consent_title">Persetujuan Pemrosesan AI</string>
+    <string name="ai_consent_body">Untuk membuat ringkasan laporan otomatis, hanya ringkasan statistik dan maksimal 20 baris contoh yang dikirim ke layanan AI (tidak pernah seluruh berkas). Ringkasan AI dapat mengandung kesalahan dan perlu diverifikasi.</string>
+    <string name="ai_consent_checkbox">Saya menyetujui pengiriman ringkasan dan maksimal 20 baris contoh ke layanan AI.</string>
+    <string name="ai_consent_confirm_btn">Setuju &amp; Mulai</string>
+    <string name="analysis_detail_title">Status Analisis</string>
+    <string name="analysis_polling_active">Memeriksa status otomatis setiap 3 detik…</string>
+    <string name="analysis_status_label">Status Deteksi</string>
+    <string name="analysis_ai_status_label">Status Ringkasan AI</string>
+    <string name="analysis_created_label">Dibuat</string>
+    <string name="analysis_finished_label">Selesai</string>
+    <string name="analysis_error_title">Analisis Gagal</string>
+    <string name="analysis_retry_btn">Coba Lagi</string>
+    <string name="analysis_ai_notice_title">Ringkasan AI Belum Tersedia</string>
+    <string name="analysis_ai_notice_fallback">Deteksi duplikat berhasil, namun ringkasan AI gagal dibuat. Hasil deteksi tetap dapat dilihat dan diekspor.</string>
+    <string name="analysis_ai_retry_after">Kuota reset pada: %1$s</string>
+    <string name="analysis_ai_retry_btn">Coba Ulang Ringkasan</string>
+    <string name="analysis_open_report_btn">Lihat Laporan</string>
+    <string name="analysis_edit_title">Ubah Analisis</string>
+    <string name="analysis_label_field">Label Analisis</string>
+    <string name="analysis_config_requeue_note">Mengubah konfigurasi akan mengantrekan ulang proses analisis dari awal.</string>
+    <string name="analysis_delete_title">Hapus analisis?</string>
+    <string name="analysis_delete_message">Analisis \"%1$s\" beserta laporan dan tautan bagikannya akan dihapus permanen.</string>
+
     <!-- Placeholder navigasi sementara -->
-    <string name="placeholder_analyses_title">Analisis</string>
-    <string name="placeholder_analyses_desc">Fitur analisis baru, persetujuan AI, dan polling status akan dibangun pada Fase 5.</string>
     <string name="placeholder_reports_title">Laporan</string>
     <string name="placeholder_reports_desc">Fitur laporan, kelompok duplikat, dan ekspor CSV akan dibangun pada Fase 6.</string>
     <string name="placeholder_shares_title">Tautan Bagikan</string>
