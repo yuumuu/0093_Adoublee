@@ -9,10 +9,14 @@ import com.example.adoublee.data.repository.ConfigRepository
 import com.example.adoublee.data.repository.DefaultAnalysisRepository
 import com.example.adoublee.data.repository.DefaultAuthRepository
 import com.example.adoublee.data.repository.DefaultConfigRepository
+import com.example.adoublee.data.repository.DefaultReportRepository
 import com.example.adoublee.data.repository.DefaultSourceRepository
+import com.example.adoublee.data.repository.ReportRepository
 import com.example.adoublee.data.repository.SourceRepository
 import com.example.adoublee.data.storage.CryptoManager
+import com.example.adoublee.data.storage.CsvFileStore
 import com.example.adoublee.data.storage.EncryptedTokenStorage
+import com.example.adoublee.data.storage.LocalCsvStorage
 import com.example.adoublee.data.storage.SessionManager
 import com.example.adoublee.data.storage.TokenStore
 
@@ -73,6 +77,18 @@ class AppContainer(
     val analysisRepository: AnalysisRepository by lazy {
         DefaultAnalysisRepository(
             analysisApi = apiClient.analysisApi,
+            json = apiClient.json
+        )
+    }
+
+    val csvFileStore: CsvFileStore by lazy {
+        LocalCsvStorage(applicationContext)
+    }
+
+    val reportRepository: ReportRepository by lazy {
+        DefaultReportRepository(
+            reportApi = apiClient.reportApi,
+            csvFileStore = csvFileStore,
             json = apiClient.json
         )
     }
