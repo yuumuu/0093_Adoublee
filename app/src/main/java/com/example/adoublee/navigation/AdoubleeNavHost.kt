@@ -38,6 +38,7 @@ import com.example.adoublee.R
 import com.example.adoublee.data.storage.SessionState
 import com.example.adoublee.ui.components.LoadingView
 import com.example.adoublee.ui.home.HomeScreen
+import com.example.adoublee.viewmodel.AnalysesViewModel
 import com.example.adoublee.viewmodel.AuthViewModel
 import com.example.adoublee.viewmodel.ConfigsViewModel
 import com.example.adoublee.viewmodel.HomeViewModel
@@ -58,6 +59,8 @@ fun AdoubleeNavHost(
         viewModel(factory = SourcesViewModel.factory(appContainer, autoLoad = false))
     val configsViewModel: ConfigsViewModel =
         viewModel(factory = ConfigsViewModel.factory(appContainer, autoLoad = false))
+    val analysesViewModel: AnalysesViewModel =
+        viewModel(factory = AnalysesViewModel.factory(appContainer, autoLoad = false))
 
     val sessionState by authViewModel.sessionState.collectAsStateWithLifecycle()
     val authActionState by authViewModel.authActionState.collectAsStateWithLifecycle()
@@ -80,6 +83,7 @@ fun AdoubleeNavHost(
             is SessionState.Unauthenticated -> {
                 sourcesViewModel.resetState()
                 configsViewModel.resetState()
+                analysesViewModel.resetState()
                 val isPublicRoute = currentRoute == AdoubleeRoutes.WELCOME ||
                     currentRoute == AdoubleeRoutes.LOGIN ||
                     currentRoute == AdoubleeRoutes.REGISTER ||
@@ -172,7 +176,10 @@ fun AdoubleeNavHost(
                     uiState = homeState,
                     isRefreshing = isRefreshing,
                     onRefresh = { homeViewModel.loadHome(isRefresh = true) },
-                    onNewAnalysisClick = { navigateToTopLevelTab(AdoubleeRoutes.ANALYSES) },
+                    onNewAnalysisClick = {
+                        analysesViewModel.clearActionState()
+                        navController.navigate(AdoubleeRoutes.analysisCreate())
+                    },
                     onAddSourceClick = {
                         sourcesViewModel.clearActionState()
                         navController.navigate(AdoubleeRoutes.ADD_SOURCE)
@@ -191,7 +198,10 @@ fun AdoubleeNavHost(
                 navController = navController,
                 sourcesViewModel = sourcesViewModel,
                 configsViewModel = configsViewModel,
-                onNavigateToAnalyses = { navigateToTopLevelTab(AdoubleeRoutes.ANALYSES) }
+                onNavigateToNewAnalysis = { sourceId ->
+                    analysesViewModel.clearActionState()
+                    navController.navigate(AdoubleeRoutes.analysisCreate(sourceId))
+                }
             )
 
             configsNavGraph(
@@ -199,12 +209,19 @@ fun AdoubleeNavHost(
                 configsViewModel = configsViewModel
             )
 
-            composable(route = AdoubleeRoutes.ANALYSES) {
-                PlaceholderScreen(
-                    title = stringResource(R.string.placeholder_analyses_title),
-                    description = stringResource(R.string.placeholder_analyses_desc)
-                )
-            }
+            analysesNavGraph(
+                navController = navController,
+                analysesViewModel = analysesViewModel,
+                onAddSourceClick = {
+                    sourcesViewModel.clearActionState()
+                    navController.navigate(AdoubleeRoutes.ADD_SOURCE)
+                },
+                onAddConfigClick = {
+                    configsViewModel.prepareCreate()
+                    navController.navigate(AdoubleeRoutes.configCreate())
+                },
+                onOpenReportsTab = { navigateToTopLevelTab(AdoubleeRoutes.REPORTS) }
+            )
 
             composable(route = AdoubleeRoutes.REPORTS) {
                 PlaceholderScreen(

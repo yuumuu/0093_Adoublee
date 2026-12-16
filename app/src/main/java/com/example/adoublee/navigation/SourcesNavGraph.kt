@@ -19,7 +19,7 @@ fun NavGraphBuilder.sourcesNavGraph(
     navController: NavHostController,
     sourcesViewModel: SourcesViewModel,
     configsViewModel: ConfigsViewModel,
-    onNavigateToAnalyses: () -> Unit
+    onNavigateToNewAnalysis: (Long) -> Unit
 ) {
     composable(route = AdoubleeRoutes.SOURCES) {
         LaunchedEffect(Unit) {
@@ -114,7 +114,7 @@ fun NavGraphBuilder.sourcesNavGraph(
                 sourcesViewModel.renameSource(sourceId, newName)
             },
             onDeleteConfirm = { sourcesViewModel.deleteSource(sourceId) },
-            onStartAnalysisClick = { onNavigateToAnalyses() },
+            onStartAnalysisClick = { id -> onNavigateToNewAnalysis(id) },
             onCreateConfigClick = { id ->
                 configsViewModel.prepareCreate()
                 navController.navigate(AdoubleeRoutes.configCreate(id))
