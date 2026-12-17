@@ -206,9 +206,50 @@
     <string name="analysis_delete_title">Hapus analisis?</string>
     <string name="analysis_delete_message">Analisis \"%1$s\" beserta laporan dan tautan bagikannya akan dihapus permanen.</string>
 
+    <!-- Laporan & Ekspor CSV Offline -->
+    <string name="reports_title">Laporan</string>
+    <string name="reports_search_hint">Cari judul laporan…</string>
+    <string name="reports_empty_title">Belum ada laporan</string>
+    <string name="reports_empty_desc">Jalankan analisis terlebih dahulu untuk melihat laporan hasil deteksi duplikat.</string>
+    <string name="reports_offline_btn">Berkas CSV offline</string>
+    <string name="reports_open_offline_action">Buka Berkas CSV Tersimpan (Offline)</string>
+    <string name="report_ai_badge">AI</string>
+    <string name="report_detail_title">Detail Laporan</string>
+    <string name="report_metric_groups">Kelompok Duplikat</string>
+    <string name="report_metric_rows">Baris Terdampak</string>
+    <string name="report_summary_title">Ringkasan AI</string>
+    <string name="report_summary_empty">Ringkasan AI belum tersedia untuk laporan ini. Hasil deteksi duplikat tetap dapat dilihat dan diekspor.</string>
+    <string name="report_ai_disclaimer">Ringkasan ini dibuat oleh AI dan dapat mengandung kesalahan. Harap verifikasi kembali.</string>
+    <string name="report_ai_model_label">Model: %1$s</string>
+    <string name="report_notes_title">Catatan</string>
+    <string name="report_notes_empty">Belum ada catatan.</string>
+    <string name="report_edit_action">Ubah Judul &amp; Catatan</string>
+    <string name="report_export_csv_btn">Ekspor CSV &amp; Bagikan</string>
+    <string name="report_share_link_btn">Buat Tautan Bagikan</string>
+    <string name="report_groups_title">Kelompok Duplikat</string>
+    <string name="report_groups_empty">Tidak ditemukan baris duplikat pada analisis ini.</string>
+    <string name="report_group_count_badge">%1$d baris</string>
+    <string name="report_group_rows_label">Nomor baris: %1$s</string>
+    <string name="report_edit_dialog_title">Ubah Laporan</string>
+    <string name="report_title_label">Judul Laporan</string>
+    <string name="report_notes_label">Catatan</string>
+    <string name="report_delete_title">Hapus laporan?</string>
+    <string name="report_delete_message">Laporan \"%1$s\" akan dihapus dan semua tautan bagikannya tidak lagi dapat dibuka.</string>
+    <string name="report_export_success">CSV tersimpan: %1$s</string>
+    <string name="report_share_csv_chooser">Bagikan Laporan CSV</string>
+    <string name="error_report_title_empty">Judul laporan wajib diisi.</string>
+    <string name="offline_exports_title">Berkas CSV Offline</string>
+    <string name="offline_exports_subtitle">Berkas ekspor disimpan di penyimpanan internal aplikasi dan dapat dibaca kapan saja tanpa koneksi internet.</string>
+    <string name="offline_exports_empty_title">Belum ada berkas ekspor</string>
+    <string name="offline_exports_empty_desc">Buka salah satu laporan lalu ketuk \"Ekspor CSV &amp; Bagikan\" untuk menyimpannya di perangkat.</string>
+    <string name="offline_exports_read_btn">Baca</string>
+    <string name="offline_exports_share_btn">Bagikan</string>
+    <string name="offline_exports_delete_title">Hapus berkas ekspor?</string>
+    <string name="offline_exports_delete_message">Berkas \"%1$s\" akan dihapus dari perangkat.</string>
+    <string name="offline_exports_preview_empty">Berkas CSV kosong atau tidak dapat dibaca.</string>
+    <string name="offline_exports_close_btn">Tutup</string>
+
     <!-- Placeholder navigasi sementara -->
-    <string name="placeholder_reports_title">Laporan</string>
-    <string name="placeholder_reports_desc">Fitur laporan, kelompok duplikat, dan ekspor CSV akan dibangun pada Fase 6.</string>
     <string name="placeholder_shares_title">Tautan Bagikan</string>
     <string name="placeholder_shares_desc">Fitur buat, ubah masa berlaku, dan cabut tautan akan dibangun pada Fase 7.</string>
     <string name="placeholder_history_title">Histori</string>
