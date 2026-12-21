@@ -42,6 +42,7 @@ import com.example.adoublee.viewmodel.AnalysesViewModel
 import com.example.adoublee.viewmodel.AuthViewModel
 import com.example.adoublee.viewmodel.ConfigsViewModel
 import com.example.adoublee.viewmodel.HomeViewModel
+import com.example.adoublee.viewmodel.ReportsViewModel
 import com.example.adoublee.viewmodel.SourcesViewModel
 import com.example.adoublee.viewmodel.UiState
 
@@ -61,6 +62,8 @@ fun AdoubleeNavHost(
         viewModel(factory = ConfigsViewModel.factory(appContainer, autoLoad = false))
     val analysesViewModel: AnalysesViewModel =
         viewModel(factory = AnalysesViewModel.factory(appContainer, autoLoad = false))
+    val reportsViewModel: ReportsViewModel =
+        viewModel(factory = ReportsViewModel.factory(appContainer, autoLoad = false))
 
     val sessionState by authViewModel.sessionState.collectAsStateWithLifecycle()
     val authActionState by authViewModel.authActionState.collectAsStateWithLifecycle()
@@ -84,6 +87,7 @@ fun AdoubleeNavHost(
                 sourcesViewModel.resetState()
                 configsViewModel.resetState()
                 analysesViewModel.resetState()
+                reportsViewModel.resetState()
                 val isPublicRoute = currentRoute == AdoubleeRoutes.WELCOME ||
                     currentRoute == AdoubleeRoutes.LOGIN ||
                     currentRoute == AdoubleeRoutes.REGISTER ||
@@ -185,7 +189,9 @@ fun AdoubleeNavHost(
                         navController.navigate(AdoubleeRoutes.ADD_SOURCE)
                     },
                     onSourceClick = { id -> navController.navigate(AdoubleeRoutes.sourceDetail(id)) },
-                    onReportClick = { navigateToTopLevelTab(AdoubleeRoutes.REPORTS) },
+                    onReportClick = { reportId ->
+                        navController.navigate(AdoubleeRoutes.reportDetail(reportId))
+                    },
                     onSeeAllSourcesClick = { navigateToTopLevelTab(AdoubleeRoutes.SOURCES) },
                     onSeeAllReportsClick = { navigateToTopLevelTab(AdoubleeRoutes.REPORTS) },
                     onConfigsClick = { navController.navigate(AdoubleeRoutes.CONFIGS) },
@@ -223,12 +229,11 @@ fun AdoubleeNavHost(
                 onOpenReportsTab = { navigateToTopLevelTab(AdoubleeRoutes.REPORTS) }
             )
 
-            composable(route = AdoubleeRoutes.REPORTS) {
-                PlaceholderScreen(
-                    title = stringResource(R.string.placeholder_reports_title),
-                    description = stringResource(R.string.placeholder_reports_desc)
-                )
-            }
+            reportsNavGraph(
+                navController = navController,
+                reportsViewModel = reportsViewModel,
+                onShareReportLink = { navController.navigate(AdoubleeRoutes.SHARES) }
+            )
 
             composable(route = AdoubleeRoutes.SHARES) {
                 PlaceholderScreen(
