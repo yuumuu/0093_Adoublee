@@ -44,12 +44,13 @@ class ApiClient(
         .addInterceptor(loggingInterceptor)
         .build()
 
-    private val refreshApi: AuthApi = Retrofit.Builder()
+    private val publicRetrofit: Retrofit = Retrofit.Builder()
         .baseUrl(normalizedBaseUrl)
         .client(refreshClient)
         .addConverterFactory(json.asConverterFactory(jsonMediaType))
         .build()
-        .create(AuthApi::class.java)
+
+    private val refreshApi: AuthApi = publicRetrofit.create(AuthApi::class.java)
 
     private val authenticator = TokenRefreshAuthenticator(
         tokenStore = tokenStore,
@@ -81,6 +82,8 @@ class ApiClient(
     val configApi: ConfigApi = retrofit.create(ConfigApi::class.java)
     val analysisApi: AnalysisApi = retrofit.create(AnalysisApi::class.java)
     val reportApi: ReportApi = retrofit.create(ReportApi::class.java)
+    val shareApi: ShareApi = retrofit.create(ShareApi::class.java)
+    val publicShareApi: PublicShareApi = publicRetrofit.create(PublicShareApi::class.java)
 
     companion object {
         private const val TIMEOUT_SECONDS = 30L
