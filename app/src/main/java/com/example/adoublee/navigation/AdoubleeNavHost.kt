@@ -43,6 +43,7 @@ import com.example.adoublee.viewmodel.AuthViewModel
 import com.example.adoublee.viewmodel.ConfigsViewModel
 import com.example.adoublee.viewmodel.HomeViewModel
 import com.example.adoublee.viewmodel.ReportsViewModel
+import com.example.adoublee.viewmodel.SharesViewModel
 import com.example.adoublee.viewmodel.SourcesViewModel
 import com.example.adoublee.viewmodel.UiState
 
@@ -64,6 +65,8 @@ fun AdoubleeNavHost(
         viewModel(factory = AnalysesViewModel.factory(appContainer, autoLoad = false))
     val reportsViewModel: ReportsViewModel =
         viewModel(factory = ReportsViewModel.factory(appContainer, autoLoad = false))
+    val sharesViewModel: SharesViewModel =
+        viewModel(factory = SharesViewModel.factory(appContainer, autoLoad = false))
 
     val sessionState by authViewModel.sessionState.collectAsStateWithLifecycle()
     val authActionState by authViewModel.authActionState.collectAsStateWithLifecycle()
@@ -88,6 +91,7 @@ fun AdoubleeNavHost(
                 configsViewModel.resetState()
                 analysesViewModel.resetState()
                 reportsViewModel.resetState()
+                sharesViewModel.resetState()
                 val isPublicRoute = currentRoute == AdoubleeRoutes.WELCOME ||
                     currentRoute == AdoubleeRoutes.LOGIN ||
                     currentRoute == AdoubleeRoutes.REGISTER ||
@@ -195,7 +199,7 @@ fun AdoubleeNavHost(
                     onSeeAllSourcesClick = { navigateToTopLevelTab(AdoubleeRoutes.SOURCES) },
                     onSeeAllReportsClick = { navigateToTopLevelTab(AdoubleeRoutes.REPORTS) },
                     onConfigsClick = { navController.navigate(AdoubleeRoutes.CONFIGS) },
-                    onSharesClick = { navController.navigate(AdoubleeRoutes.SHARES) },
+                    onSharesClick = { navController.navigate(AdoubleeRoutes.shares()) },
                     onHistoryClick = { navController.navigate(AdoubleeRoutes.HISTORY) }
                 )
             }
@@ -232,16 +236,15 @@ fun AdoubleeNavHost(
             reportsNavGraph(
                 navController = navController,
                 reportsViewModel = reportsViewModel,
-                onShareReportLink = { navController.navigate(AdoubleeRoutes.SHARES) }
+                onShareReportLink = { reportId ->
+                    navController.navigate(AdoubleeRoutes.shares(reportId))
+                }
             )
 
-            composable(route = AdoubleeRoutes.SHARES) {
-                PlaceholderScreen(
-                    title = stringResource(R.string.placeholder_shares_title),
-                    description = stringResource(R.string.placeholder_shares_desc),
-                    onBackClick = { navController.popBackStack() }
-                )
-            }
+            sharesNavGraph(
+                navController = navController,
+                sharesViewModel = sharesViewModel
+            )
 
             composable(route = AdoubleeRoutes.HISTORY) {
                 PlaceholderScreen(

@@ -28,7 +28,8 @@ object AdoubleeRoutes {
     const val REPORT_DETAIL = "reports/{$REPORT_ARG_ID}"
     const val OFFLINE_EXPORTS = "reports/offline"
 
-    const val SHARES = "shares"
+    const val SHARE_ARG_REPORT_ID = "reportId"
+    const val SHARES = "shares?$SHARE_ARG_REPORT_ID={$SHARE_ARG_REPORT_ID}"
     const val HISTORY = "history"
     const val PROFILE = "profile"
 
@@ -41,5 +42,6 @@ object AdoubleeRoutes {
     fun analysisCreate(sourceId: Long = -1L): String = "analyses/new?$ANALYSIS_ARG_SOURCE_ID=$sourceId"
     fun analysisDetail(id: Long): String = "analyses/$id"
     fun reportDetail(id: Long): String = "reports/$id"
+    fun shares(reportId: Long = -1L): String = "shares?$SHARE_ARG_REPORT_ID=$reportId"
     fun guestShare(token: String): String = "guest_share/$token"
 }

@@ -397,7 +397,7 @@ private fun ShareItemCard(
             ) {
                 OutlinedButton(
                     onClick = onUpdateExpiryClick,
-                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_small)),
+                    shape = RoundedCornerShape(8.dp),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                 ) {
                     Text(

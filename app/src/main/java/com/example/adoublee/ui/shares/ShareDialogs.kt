@@ -79,7 +79,7 @@ fun CreateShareDialog(
                 if (availableReports.isEmpty()) {
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceVariant,
-                        shape = RoundedCornerShape(dimensionResource(R.dimen.radius_small)),
+                        shape = RoundedCornerShape(8.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
@@ -255,7 +255,7 @@ fun OneTimeTokenDialog(
             ) {
                 Surface(
                     color = MaterialTheme.colorScheme.tertiaryContainer,
-                    shape = RoundedCornerShape(dimensionResource(R.dimen.radius_small)),
+                    shape = RoundedCornerShape(8.dp),
                     border = BorderStroke(
                         width = dimensionResource(R.dimen.border_width),
                         color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.3f)
@@ -341,7 +341,7 @@ private fun TokenValueBox(
         Spacer(modifier = Modifier.height(4.dp))
         Surface(
             color = MaterialTheme.colorScheme.surfaceVariant,
-            shape = RoundedCornerShape(dimensionResource(R.dimen.radius_small)),
+            shape = RoundedCornerShape(8.dp),
             border = BorderStroke(
                 width = dimensionResource(R.dimen.border_width),
                 color = MaterialTheme.colorScheme.outlineVariant

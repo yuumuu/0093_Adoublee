@@ -292,8 +292,6 @@
     <string name="share_message_template">Buka laporan duplikasi Adoublee melalui tautan berikut (berlaku terbatas):\n%1$s\n\nAtau masukkan token di aplikasi Adoublee:\n%2$s</string>
 
     <!-- Placeholder navigasi sementara -->
-    <string name="placeholder_shares_title">Tautan Bagikan</string>
-    <string name="placeholder_shares_desc">Fitur buat, ubah masa berlaku, dan cabut tautan akan dibangun pada Fase 7.</string>
     <string name="placeholder_history_title">Histori</string>
     <string name="placeholder_history_desc">Fitur histori analisis akan dibangun pada Fase 8.</string>
     <string name="placeholder_profile_title">Profil</string>
