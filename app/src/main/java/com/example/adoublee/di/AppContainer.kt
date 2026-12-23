@@ -9,14 +9,18 @@ import com.example.adoublee.data.repository.ConfigRepository
 import com.example.adoublee.data.repository.DefaultAnalysisRepository
 import com.example.adoublee.data.repository.DefaultAuthRepository
 import com.example.adoublee.data.repository.DefaultConfigRepository
+import com.example.adoublee.data.repository.DefaultHistoryRepository
 import com.example.adoublee.data.repository.DefaultReportRepository
 import com.example.adoublee.data.repository.DefaultShareRepository
 import com.example.adoublee.data.repository.DefaultSourceRepository
+import com.example.adoublee.data.repository.HistoryRepository
 import com.example.adoublee.data.repository.ReportRepository
 import com.example.adoublee.data.repository.ShareRepository
 import com.example.adoublee.data.repository.SourceRepository
+import com.example.adoublee.data.storage.AppPreferencesStore
 import com.example.adoublee.data.storage.CryptoManager
 import com.example.adoublee.data.storage.CsvFileStore
+import com.example.adoublee.data.storage.DataStoreAppPreferences
 import com.example.adoublee.data.storage.EncryptedTokenStorage
 import com.example.adoublee.data.storage.LocalCsvStorage
 import com.example.adoublee.data.storage.SessionManager
@@ -101,5 +105,16 @@ class AppContainer(
             publicShareApi = apiClient.publicShareApi,
             json = apiClient.json
         )
+    }
+
+    val historyRepository: HistoryRepository by lazy {
+        DefaultHistoryRepository(
+            historyApi = apiClient.historyApi,
+            json = apiClient.json
+        )
+    }
+
+    val appPreferences: AppPreferencesStore by lazy {
+        DataStoreAppPreferences(applicationContext)
     }
 }

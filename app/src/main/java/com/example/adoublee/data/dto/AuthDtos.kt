@@ -66,7 +66,8 @@ data class UpdateProfileRequestDto(
 data class ChangePasswordRequestDto(
     @SerialName("current_password") val currentPassword: String,
     val password: String,
-    @SerialName("password_confirmation") val passwordConfirmation: String
+    @SerialName("password_confirmation") val passwordConfirmation: String,
+    @SerialName("current_refresh_token") val currentRefreshToken: String? = null
 )
 
 @Serializable

@@ -4,8 +4,12 @@ import com.example.adoublee.data.api.ApiClient
 import com.example.adoublee.data.api.ApiResult
 import com.example.adoublee.data.api.AuthApi
 import com.example.adoublee.data.api.safeApiCall
+import com.example.adoublee.data.api.safeVoidApiCall
+import com.example.adoublee.data.dto.ChangePasswordRequestDto
+import com.example.adoublee.data.dto.DeleteAccountRequestDto
 import com.example.adoublee.data.dto.LoginRequestDto
 import com.example.adoublee.data.dto.RegisterRequestDto
+import com.example.adoublee.data.dto.UpdateProfileRequestDto
 import com.example.adoublee.data.storage.SessionManager
 import com.example.adoublee.data.storage.TokenStore
 import com.example.adoublee.data.storage.UserSession
@@ -22,6 +26,14 @@ interface AuthRepository {
 
     suspend fun restoreSession(): ApiResult<UserSession?>
     suspend fun logout(): ApiResult<Unit>
+    suspend fun updateProfile(name: String): ApiResult<UserSession>
+    suspend fun changePassword(
+        currentPassword: String,
+        newPassword: String,
+        confirmPassword: String
+    ): ApiResult<Unit>
+
+    suspend fun deleteAccount(password: String): ApiResult<Unit>
 }
 
 class DefaultAuthRepository(
@@ -123,5 +135,44 @@ class DefaultAuthRepository(
         tokenStore.clearTokens()
         sessionManager.setUnauthenticated()
         return ApiResult.Success(Unit)
+    }
+
+    override suspend fun updateProfile(name: String): ApiResult<UserSession> {
+        val result = safeApiCall(json) {
+            authApi.updateMe(UpdateProfileRequestDto(name = name.trim())).data.toUserSession()
+        }
+        if (result is ApiResult.Success) {
+            sessionManager.setAuthenticated(result.data)
+        }
+        return result
+    }
+
+    override suspend fun changePassword(
+        currentPassword: String,
+        newPassword: String,
+        confirmPassword: String
+    ): ApiResult<Unit> {
+        val currentRefreshToken = tokenStore.getRefreshToken()
+        return safeVoidApiCall(json) {
+            authApi.changePassword(
+                ChangePasswordRequestDto(
+                    currentPassword = currentPassword,
+                    password = newPassword,
+                    passwordConfirmation = confirmPassword,
+                    currentRefreshToken = currentRefreshToken
+                )
+            )
+        }
+    }
+
+    override suspend fun deleteAccount(password: String): ApiResult<Unit> {
+        val result = safeVoidApiCall(json) {
+            authApi.deleteAccount(DeleteAccountRequestDto(password = password))
+        }
+        if (result is ApiResult.Success) {
+            tokenStore.clearTokens()
+            sessionManager.setUnauthenticated()
+        }
+        return result
     }
 }

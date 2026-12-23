@@ -59,6 +59,23 @@ private class FakeAuthRepository(
         sessionManager.setUnauthenticated()
         return ApiResult.Success(Unit)
     }
+
+    override suspend fun updateProfile(name: String): ApiResult<UserSession> {
+        val updated = UserSession(id = 1, name = name, email = "rina@example.com")
+        sessionManager.setAuthenticated(updated)
+        return ApiResult.Success(updated)
+    }
+
+    override suspend fun changePassword(
+        currentPassword: String,
+        newPassword: String,
+        confirmPassword: String
+    ): ApiResult<Unit> = ApiResult.Success(Unit)
+
+    override suspend fun deleteAccount(password: String): ApiResult<Unit> {
+        sessionManager.setUnauthenticated()
+        return ApiResult.Success(Unit)
+    }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
