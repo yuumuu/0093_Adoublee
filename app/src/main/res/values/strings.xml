@@ -249,6 +249,48 @@
     <string name="offline_exports_preview_empty">Berkas CSV kosong atau tidak dapat dibaca.</string>
     <string name="offline_exports_close_btn">Tutup</string>
 
+    <!-- Tautan Bagikan -->
+    <string name="shares_title">Tautan Bagikan</string>
+    <string name="shares_search_hint">Cari berdasarkan judul laporan…</string>
+    <string name="shares_filter_active">Aktif</string>
+    <string name="shares_filter_expired">Kedaluwarsa</string>
+    <string name="shares_filter_revoked">Dicabut</string>
+    <string name="shares_empty_title">Belum ada tautan bagikan</string>
+    <string name="shares_empty_desc">Buat tautan khusus agar Tamu dapat membaca laporan tanpa perlu login.</string>
+    <string name="shares_create_btn">Buat Tautan</string>
+    <string name="share_report_fallback">Laporan #%1$d</string>
+    <string name="share_status_active">Aktif</string>
+    <string name="share_status_expired">Kedaluwarsa</string>
+    <string name="share_status_revoked">Dicabut</string>
+    <string name="share_expires_label">Berlaku hingga: %1$s</string>
+    <string name="share_revoked_label">Dicabut pada: %1$s</string>
+    <string name="share_created_label">Dibuat: %1$s</string>
+    <string name="share_update_expiry_btn">Ubah Masa Berlaku</string>
+    <string name="share_revoke_btn">Cabut</string>
+    <string name="share_revoke_title">Cabut tautan bagikan?</string>
+    <string name="share_revoke_message">Tautan untuk \"%1$s\" tidak akan bisa dibuka lagi oleh Tamu setelah dicabut.</string>
+    <string name="share_expiry_days_option">%1$d Hari</string>
+    <string name="share_create_dialog_title">Buat Tautan Bagikan</string>
+    <string name="share_report_picker_label">Pilih Laporan</string>
+    <string name="share_report_picker_placeholder">Pilih laporan…</string>
+    <string name="share_no_reports_hint">Belum ada laporan selesai. Jalankan analisis terlebih dahulu sebelum membuat tautan bagikan.</string>
+    <string name="share_expiry_picker_label">Masa Berlaku Tautan</string>
+    <string name="share_update_dialog_title">Ubah Masa Berlaku</string>
+    <string name="share_update_dialog_desc">Masa berlaku baru dihitung mulai hari ini.</string>
+    <string name="share_onetime_title">Tautan Berhasil Dibuat</string>
+    <string name="share_onetime_warning">Simpan sekarang! Token dan tautan ini hanya ditampilkan satu kali demi keamanan laporan Anda.</string>
+    <string name="share_onetime_deeplink_label">Tautan Aplikasi (Deep Link)</string>
+    <string name="share_onetime_token_label">Token Akses</string>
+    <string name="share_onetime_expires">Berlaku hingga: %1$s</string>
+    <string name="share_copy_link_btn">Salin Tautan</string>
+    <string name="share_copy_token_btn">Salin Token</string>
+    <string name="share_send_btn">Bagikan</string>
+    <string name="share_close_btn">Tutup</string>
+    <string name="share_copied_link">Tautan disalin ke papan klip.</string>
+    <string name="share_copied_token">Token disalin ke papan klip.</string>
+    <string name="share_chooser_title">Bagikan Tautan Laporan Adoublee</string>
+    <string name="share_message_template">Buka laporan duplikasi Adoublee melalui tautan berikut (berlaku terbatas):\n%1$s\n\nAtau masukkan token di aplikasi Adoublee:\n%2$s</string>
+
     <!-- Placeholder navigasi sementara -->
     <string name="placeholder_shares_title">Tautan Bagikan</string>
     <string name="placeholder_shares_desc">Fitur buat, ubah masa berlaku, dan cabut tautan akan dibangun pada Fase 7.</string>
