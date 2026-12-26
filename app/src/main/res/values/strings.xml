@@ -291,6 +291,69 @@
     <string name="share_chooser_title">Bagikan Tautan Laporan Adoublee</string>
     <string name="share_message_template">Buka laporan duplikasi Adoublee melalui tautan berikut (berlaku terbatas):\n%1$s\n\nAtau masukkan token di aplikasi Adoublee:\n%2$s</string>
 
+    <!-- Histori Analisis -->
+    <string name="history_title">Histori Analisis</string>
+    <string name="history_search_hint">Cari label atau status analisis…</string>
+    <string name="history_filter_all">Semua</string>
+    <string name="history_filter_7d">7 Hari</string>
+    <string name="history_filter_30d">30 Hari</string>
+    <string name="history_filter_custom">Rentang Tanggal</string>
+    <string name="history_active_range">Rentang: %1$s s.d. %2$s</string>
+    <string name="history_empty_title">Belum ada histori analisis</string>
+    <string name="history_empty_desc">Analisis yang telah dijalankan akan muncul di sini.</string>
+    <string name="history_search_empty_title">Histori tidak ditemukan</string>
+    <string name="history_search_empty_desc">Coba kata kunci atau rentang tanggal yang berbeda.</string>
+    <string name="history_delete_cd">Hapus dari histori</string>
+    <string name="history_delete_title">Hapus dari histori?</string>
+    <string name="history_delete_message">Item \"%1$s\" akan disembunyikan dari daftar histori. Laporan hasil analisis tidak ikut terhapus.</string>
+    <string name="history_date_dialog_title">Filter Rentang Tanggal</string>
+    <string name="history_date_from_label">Dari (YYYY-MM-DD)</string>
+    <string name="history_date_to_label">Sampai (YYYY-MM-DD)</string>
+    <string name="history_date_format_error">Gunakan format tanggal YYYY-MM-DD (contoh: 2026-12-01).</string>
+    <string name="history_date_apply_btn">Terapkan</string>
+    <string name="history_date_reset_btn">Reset</string>
+    <string name="history_date_any">-</string>
+
+    <!-- Profil Pengguna -->
+    <string name="profile_title">Profil</string>
+    <string name="profile_edit_name_btn">Ubah Nama</string>
+    <string name="profile_edit_name_dialog_title">Ubah Nama Lengkap</string>
+    <string name="profile_name_updated">Nama berhasil diperbarui.</string>
+    <string name="profile_theme_section">Tampilan Aplikasi</string>
+    <string name="profile_theme_system">Sistem</string>
+    <string name="profile_theme_light">Terang</string>
+    <string name="profile_theme_dark">Gelap</string>
+    <string name="profile_security_section">Keamanan &amp; Akun</string>
+    <string name="profile_change_password_btn">Ubah Kata Sandi</string>
+    <string name="profile_change_password_dialog_title">Ubah Kata Sandi</string>
+    <string name="profile_current_password_label">Kata Sandi Saat Ini</string>
+    <string name="profile_new_password_label">Kata Sandi Baru</string>
+    <string name="profile_confirm_new_password_label">Konfirmasi Kata Sandi Baru</string>
+    <string name="profile_password_updated">Kata sandi berhasil diperbarui. Perangkat lain telah dikeluarkan.</string>
+    <string name="profile_current_password_empty">Kata sandi saat ini wajib diisi.</string>
+    <string name="profile_guide_privacy_btn">Panduan Singkat &amp; Privasi</string>
+    <string name="profile_guide_privacy_title">Panduan &amp; Kebijakan Privasi</string>
+    <string name="profile_guide_privacy_body">Alur penggunaan Adoublee:\n1. Tambahkan sumber data CSV/XLSX (maks. 5 MB) atau tautan Google Sheets publik.\n2. Buat konfigurasi kolom kunci dan aturan normalisasi.\n3. Jalankan analisis duplikasi dengan persetujuan AI opsional.\n4. Tinjau laporan, ekspor CSV offline, atau bagikan tautan sementara ke Tamu.\n\nPrivasi &amp; Keamanan:\n• Token sesi disimpan terenkripsi dengan Android Keystore (AES-256-GCM).\n• Hanya ringkasan statistik dan maksimal 20 baris contoh yang dikirim ke AI bila Anda menyetujui.\n• Tautan bagikan bersifat sementara (1, 7, atau 30 hari) dan dapat dicabut kapan saja.</string>
+    <string name="profile_close_btn">Tutup</string>
+    <string name="profile_logout_confirm_title">Keluar dari akun?</string>
+    <string name="profile_logout_confirm_message">Anda perlu masuk kembali untuk mengakses sumber data, analisis, dan laporan Anda.</string>
+    <string name="profile_delete_account_btn">Hapus Akun</string>
+    <string name="profile_delete_account_title">Hapus akun secara permanen?</string>
+    <string name="profile_delete_account_desc">Tindakan ini menghapus seluruh sumber data, konfigurasi, analisis, laporan, dan tautan bagikan Anda. Akun tidak dapat dihapus jika masih ada analisis yang berjalan.</string>
+    <string name="profile_delete_password_label">Masukkan kata sandi konfirmasi</string>
+    <string name="profile_delete_confirm_btn">Hapus Permanen</string>
+
+    <!-- Penampil Tamu (Read-Only) -->
+    <string name="guest_report_title">Laporan Bersama</string>
+    <string name="guest_readonly_badge">Mode Hanya-Baca (Tamu)</string>
+    <string name="guest_not_available_title">Tautan tidak tersedia</string>
+    <string name="guest_not_available_btn">Kembali</string>
+    <string name="guest_summary_title">Ringkasan</string>
+    <string name="guest_summary_empty">Ringkasan tidak tersedia untuk laporan ini.</string>
+    <string name="guest_notes_title">Catatan</string>
+    <string name="guest_groups_title">Kelompok Duplikat</string>
+    <string name="guest_groups_empty">Tidak ditemukan baris duplikat pada laporan ini.</string>
+
     <!-- Placeholder navigasi sementara -->
     <string name="placeholder_history_title">Histori</string>
     <string name="placeholder_history_desc">Fitur histori analisis akan dibangun pada Fase 8.</string>
