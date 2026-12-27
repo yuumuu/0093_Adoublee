@@ -1,19 +1,25 @@
 package com.example.adoublee.navigation
 
-import androidx.compose.ui.res.stringResource
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
-import com.example.adoublee.R
+import com.example.adoublee.di.AppContainer
 import com.example.adoublee.ui.auth.LoginScreen
 import com.example.adoublee.ui.auth.RegisterScreen
 import com.example.adoublee.ui.auth.WelcomeScreen
+import com.example.adoublee.ui.guest.GuestReportScreen
 import com.example.adoublee.viewmodel.AuthViewModel
+import com.example.adoublee.viewmodel.PublicShareViewModel
 
 fun NavGraphBuilder.authNavGraph(
     navController: NavHostController,
+    appContainer: AppContainer,
     authViewModel: AuthViewModel,
     isAuthLoading: Boolean,
     actionError: String?,
@@ -99,15 +105,18 @@ fun NavGraphBuilder.authNavGraph(
         val token = backStackEntry.arguments
             ?.getString(AdoubleeRoutes.GUEST_SHARE_ARG_TOKEN)
             .orEmpty()
-        val description = if (token.isNotBlank()) {
-            stringResource(R.string.placeholder_guest_desc, token)
-        } else {
-            stringResource(R.string.placeholder_guest_empty)
+        val publicShareViewModel: PublicShareViewModel =
+            viewModel(factory = PublicShareViewModel.factory(appContainer))
+        val uiState by publicShareViewModel.uiState.collectAsStateWithLifecycle()
+
+        LaunchedEffect(token) {
+            publicShareViewModel.loadPublicShare(token)
         }
 
-        PlaceholderScreen(
-            title = stringResource(R.string.placeholder_guest_title),
-            description = description,
+        GuestReportScreen(
+            uiState = uiState,
+            onRetry = { publicShareViewModel.loadPublicShare(token) },
+            onLoadMoreGroups = { publicShareViewModel.loadMoreGroups(token) },
             onBackClick = {
                 if (!navController.popBackStack()) {
                     navController.navigate(AdoubleeRoutes.WELCOME) {

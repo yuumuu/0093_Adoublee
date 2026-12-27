@@ -353,13 +353,4 @@
     <string name="guest_notes_title">Catatan</string>
     <string name="guest_groups_title">Kelompok Duplikat</string>
     <string name="guest_groups_empty">Tidak ditemukan baris duplikat pada laporan ini.</string>
-
-    <!-- Placeholder navigasi sementara -->
-    <string name="placeholder_history_title">Histori</string>
-    <string name="placeholder_history_desc">Fitur histori analisis akan dibangun pada Fase 8.</string>
-    <string name="placeholder_profile_title">Profil</string>
-    <string name="placeholder_profile_desc">Fitur ubah nama, ganti kata sandi, dan hapus akun akan dibangun pada Fase 8.</string>
-    <string name="placeholder_guest_title">Penampil Tamu</string>
-    <string name="placeholder_guest_desc">Token diterima: %1$s. Tampilan laporan hanya-baca akan terhubung pada Fase 8.</string>
-    <string name="placeholder_guest_empty">Tidak ada token tautan.</string>
 </resources>

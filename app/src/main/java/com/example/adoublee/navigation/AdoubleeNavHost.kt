@@ -1,31 +1,14 @@
 package com.example.adoublee.navigation
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -41,7 +24,9 @@ import com.example.adoublee.ui.home.HomeScreen
 import com.example.adoublee.viewmodel.AnalysesViewModel
 import com.example.adoublee.viewmodel.AuthViewModel
 import com.example.adoublee.viewmodel.ConfigsViewModel
+import com.example.adoublee.viewmodel.HistoryViewModel
 import com.example.adoublee.viewmodel.HomeViewModel
+import com.example.adoublee.viewmodel.ProfileViewModel
 import com.example.adoublee.viewmodel.ReportsViewModel
 import com.example.adoublee.viewmodel.SharesViewModel
 import com.example.adoublee.viewmodel.SourcesViewModel
@@ -67,6 +52,10 @@ fun AdoubleeNavHost(
         viewModel(factory = ReportsViewModel.factory(appContainer, autoLoad = false))
     val sharesViewModel: SharesViewModel =
         viewModel(factory = SharesViewModel.factory(appContainer, autoLoad = false))
+    val historyViewModel: HistoryViewModel =
+        viewModel(factory = HistoryViewModel.factory(appContainer, autoLoad = false))
+    val profileViewModel: ProfileViewModel =
+        viewModel(factory = ProfileViewModel.factory(appContainer))
 
     val sessionState by authViewModel.sessionState.collectAsStateWithLifecycle()
     val authActionState by authViewModel.authActionState.collectAsStateWithLifecycle()
@@ -92,6 +81,8 @@ fun AdoubleeNavHost(
                 analysesViewModel.resetState()
                 reportsViewModel.resetState()
                 sharesViewModel.resetState()
+                historyViewModel.resetState()
+                profileViewModel.clearFeedback()
                 val isPublicRoute = currentRoute == AdoubleeRoutes.WELCOME ||
                     currentRoute == AdoubleeRoutes.LOGIN ||
                     currentRoute == AdoubleeRoutes.REGISTER ||
@@ -167,6 +158,7 @@ fun AdoubleeNavHost(
         ) {
             authNavGraph(
                 navController = navController,
+                appContainer = appContainer,
                 authViewModel = authViewModel,
                 isAuthLoading = authActionState is UiState.Loading,
                 actionError = (authActionState as? UiState.Error)?.message,
@@ -246,81 +238,11 @@ fun AdoubleeNavHost(
                 sharesViewModel = sharesViewModel
             )
 
-            composable(route = AdoubleeRoutes.HISTORY) {
-                PlaceholderScreen(
-                    title = stringResource(R.string.placeholder_history_title),
-                    description = stringResource(R.string.placeholder_history_desc),
-                    onBackClick = { navController.popBackStack() }
-                )
-            }
-
-            composable(route = AdoubleeRoutes.PROFILE) {
-                PlaceholderScreen(
-                    title = stringResource(R.string.placeholder_profile_title),
-                    description = stringResource(R.string.placeholder_profile_desc),
-                    actionLabel = stringResource(R.string.btn_logout),
-                    onActionClick = { authViewModel.logout() }
-                )
-            }
-        }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-internal fun PlaceholderScreen(
-    title: String,
-    description: String,
-    onBackClick: (() -> Unit)? = null,
-    actionLabel: String? = null,
-    onActionClick: (() -> Unit)? = null
-) {
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(text = title) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background
-                ),
-                navigationIcon = {
-                    if (onBackClick != null) {
-                        IconButton(onClick = onBackClick) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Outlined.ArrowBack,
-                                contentDescription = stringResource(R.string.btn_back)
-                            )
-                        }
-                    }
-                }
+            historyProfileNavGraph(
+                navController = navController,
+                historyViewModel = historyViewModel,
+                profileViewModel = profileViewModel
             )
-        }
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(dimensionResource(R.dimen.padding_large)),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center
-            )
-            if (actionLabel != null && onActionClick != null) {
-                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_large)))
-                OutlinedButton(onClick = onActionClick) {
-                    Text(text = actionLabel)
-                }
-            }
         }
     }
 }
