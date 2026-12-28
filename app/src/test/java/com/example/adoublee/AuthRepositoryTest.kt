@@ -16,6 +16,7 @@ import com.example.adoublee.data.repository.DefaultAuthRepository
 import com.example.adoublee.data.storage.SessionManager
 import com.example.adoublee.data.storage.SessionState
 import com.example.adoublee.data.storage.TokenStore
+import com.example.adoublee.data.storage.UserSession
 import kotlinx.coroutines.test.runTest
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.ResponseBody.Companion.toResponseBody
@@ -49,6 +50,7 @@ private class FakeAuthApi : AuthApi {
         DataEnvelope(UserDto(id = 1, name = "Budi", email = "budi@example.com"))
     }
     var logoutFailure: Throwable? = null
+    var lastChangePasswordBody: ChangePasswordRequestDto? = null
 
     override suspend fun register(body: RegisterRequestDto): RegisterResponseDto {
         return RegisterResponseDto(
@@ -78,6 +80,7 @@ private class FakeAuthApi : AuthApi {
     }
 
     override suspend fun changePassword(body: ChangePasswordRequestDto): Response<Unit> {
+        lastChangePasswordBody = body
         return Response.success(Unit)
     }
 
@@ -163,6 +166,35 @@ class AuthRepositoryTest {
         val repository = DefaultAuthRepository(api, tokenStore, sessionManager)
 
         val result = repository.logout()
+
+        assertTrue(result is ApiResult.Success)
+        assertNull(tokenStore.access)
+        assertNull(tokenStore.refresh)
+        assertTrue(sessionManager.sessionState.value is SessionState.Unauthenticated)
+    }
+
+    @Test
+    fun changePassword_sendsCurrentRefreshToken() = runTest {
+        val tokenStore = InMemoryTokenStore(access = "acc", refresh = "current-refresh-xyz")
+        val sessionManager = SessionManager()
+        val api = FakeAuthApi()
+        val repository = DefaultAuthRepository(api, tokenStore, sessionManager)
+
+        val result = repository.changePassword("oldPass123", "newPass123", "newPass123")
+
+        assertTrue(result is ApiResult.Success)
+        assertEquals("current-refresh-xyz", api.lastChangePasswordBody?.currentRefreshToken)
+    }
+
+    @Test
+    fun deleteAccount_clearsTokensAndSessionOnSuccess() = runTest {
+        val tokenStore = InMemoryTokenStore(access = "acc", refresh = "ref")
+        val sessionManager = SessionManager().apply {
+            setAuthenticated(UserSession(1L, "Budi", "budi@example.com"))
+        }
+        val repository = DefaultAuthRepository(FakeAuthApi(), tokenStore, sessionManager)
+
+        val result = repository.deleteAccount("password123")
 
         assertTrue(result is ApiResult.Success)
         assertNull(tokenStore.access)
