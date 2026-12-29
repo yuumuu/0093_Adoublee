@@ -27,8 +27,9 @@ import com.example.adoublee.data.storage.SessionManager
 import com.example.adoublee.data.storage.TokenStore
 
 /**
- * Container Manual DI sederhana untuk menyimpan dependensi aplikasi.
- * Repository fitur lainnya akan ditambahkan bertahap pada Fase 3–8.
+ * Container Manual DI untuk mengelola seluruh dependensi inti aplikasi:
+ * enkripsi token Android Keystore, preferensi DataStore, penyimpanan CSV offline,
+ * `ApiClient` (Retrofit + OkHttp), serta seluruh repository fitur.
  */
 class AppContainer(
     val applicationContext: Context,
