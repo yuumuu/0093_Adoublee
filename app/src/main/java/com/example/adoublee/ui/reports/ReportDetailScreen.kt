@@ -52,12 +52,12 @@ import com.example.adoublee.data.dto.ReportDto
 import com.example.adoublee.data.dto.ReportGroupDto
 import com.example.adoublee.ui.components.AdoubleeCard
 import com.example.adoublee.ui.components.ConfirmDialog
+import com.example.adoublee.ui.components.DuplicateGroupCard
 import com.example.adoublee.ui.components.ErrorView
+import com.example.adoublee.ui.components.FormattedSummaryText
 import com.example.adoublee.ui.components.LoadMoreFooter
 import com.example.adoublee.ui.components.LoadingView
 import com.example.adoublee.ui.components.PrimaryButton
-import com.example.adoublee.ui.components.StatusBadge
-import com.example.adoublee.ui.components.StatusTone
 import com.example.adoublee.ui.theme.AdoubleeTheme
 import com.example.adoublee.ui.theme.TabularNumberStyle
 import com.example.adoublee.util.DateFormatter
@@ -204,11 +204,7 @@ fun ReportDetailScreen(
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             if (!report.summary.isNullOrBlank()) {
-                                Text(
-                                    text = report.summary,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
+                                FormattedSummaryText(text = report.summary)
                                 Spacer(modifier = Modifier.height(10.dp))
                                 Surface(
                                     color = MaterialTheme.colorScheme.tertiaryContainer,
@@ -360,36 +356,6 @@ private fun MetricTile(
             text = value,
             style = MaterialTheme.typography.headlineMedium.merge(TabularNumberStyle),
             color = MaterialTheme.colorScheme.onSurface
-        )
-    }
-}
-
-@Composable
-private fun DuplicateGroupCard(group: ReportGroupDto) {
-    AdoubleeCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = group.keyValue,
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f)
-            )
-            StatusBadge(
-                label = stringResource(R.string.report_group_count_badge, group.rowCount),
-                tone = StatusTone.WARNING
-            )
-        }
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = stringResource(
-                R.string.report_group_rows_label,
-                group.rowNumbers.joinToString(", ")
-            ),
-            style = MaterialTheme.typography.bodyMedium.merge(TabularNumberStyle),
-            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }

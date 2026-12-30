@@ -230,6 +230,8 @@
     <string name="report_groups_empty">Tidak ditemukan baris duplikat pada analisis ini.</string>
     <string name="report_group_count_badge">%1$d baris</string>
     <string name="report_group_rows_label">Nomor baris: %1$s</string>
+    <string name="report_group_expand">Lihat selengkapnya</string>
+    <string name="report_group_collapse">Ringkas</string>
     <string name="report_edit_dialog_title">Ubah Laporan</string>
     <string name="report_title_label">Judul Laporan</string>
     <string name="report_notes_label">Catatan</string>
