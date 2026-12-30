@@ -12,16 +12,16 @@ import com.example.adoublee.data.repository.ReportRepository
 import com.example.adoublee.data.repository.ShareRepository
 import com.example.adoublee.di.AppContainer
 import kotlinx.coroutines.Job
-
-enum class ShareSuccessType {
-    EXPIRY_UPDATED,
-    REVOKED
-}
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+
+enum class ShareSuccessType {
+    EXPIRY_UPDATED,
+    REVOKED
+}
 
 data class SharesListData(
     val items: List<ShareDto>,

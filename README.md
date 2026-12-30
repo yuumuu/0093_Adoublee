@@ -139,4 +139,4 @@ Berikut adalah linimasa pengembangan proyek **Adoublee Android App** yang direko
 - **Tes Integrasi Envelope API** (`4cedd65`): Pengujian `MockWebServer` untuk *flat JSON* vs *wrapped `{ "data" }`*, `CursorPaginator`, *public share* tanpa `Bearer` & tanpa refresh loop pada `404`, serta respons `204`/`409`.
 
 📅 **Minggu 7 (29 Desember 2026 – 30 Desember 2026)**
-- **Polish Akhir & Dokumentasi** (`3fbf272`, `3cbbb08`): Penyempurnaan KDoc `AppContainer`, penggantian `ExampleUnitTest` bawaan menjadi `DateFormatterTest`, serta penyusunan `README.md` (fitur, arsitektur, cara menjalankan aplikasi, dan Base URL emulator) beserta bagian *Progress Mingguan* ini.
+- **Polish Akhir, Audit & Dokumentasi** (`3fbf272`, `3cbbb08`, `e8257ce`, `70e0149`, `9527994`): Penyempurnaan KDoc `AppContainer`, `DateFormatterTest`, penyusunan `README.md` beserta *Progress Mingguan*, sinkronisasi `StatusBadge` & *system bars* dengan `ThemeMode` manual, navigasi langsung analisis → laporan, pratinjau CSV offline asinkron ber-*horizontal scroll*, sinkronisasi filter status Tautan Bagikan, dan `.verticalScroll` + `.imePadding()` pada dialog input.

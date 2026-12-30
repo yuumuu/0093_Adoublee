@@ -81,7 +81,10 @@ private class FakeReportRepository : ReportRepository {
     }
 
     override fun listLocalExports(): List<ExportedCsvFile> = exported.toList()
-    override fun readLocalCsvRows(fileName: String): List<List<String>> = emptyList()
+    override fun readLocalCsvRows(fileName: String): List<List<String>> = listOf(
+        listOf("key_value", "row_count"),
+        listOf("dup@example.com", "3")
+    )
     override fun deleteLocalExport(fileName: String): Boolean = exported.removeAll { it.fileName == fileName }
     override fun getLocalExportFile(fileName: String): File? = null
 }
@@ -140,5 +143,28 @@ class ReportsViewModelTest {
 
         assertNotNull(vm.lastExportedFile.value)
         assertEquals(1, vm.exportedFiles.value.size)
+    }
+
+    @Test
+    fun findReportIdByAnalysisId_resolvesMatchingReport() = runTest {
+        val vm = ReportsViewModel(FakeReportRepository(), autoLoad = false, ioDispatcher = testDispatcher)
+        val reportId = vm.findReportIdByAnalysisId(1L)
+        assertEquals(1L, reportId)
+    }
+
+    @Test
+    fun openLocalCsvPreview_readsRowsAsynchronously() = runTest {
+        val vm = ReportsViewModel(FakeReportRepository(), autoLoad = false, ioDispatcher = testDispatcher)
+        vm.openLocalCsvPreview("laporan_1.csv")
+        advanceUntilIdle()
+
+        val preview = vm.offlinePreviewState.value
+        assertNotNull(preview)
+        assertEquals(false, preview?.isLoading)
+        assertEquals(2, preview?.rows?.size)
+        assertEquals("dup@example.com", preview?.rows?.get(1)?.get(0))
+
+        vm.closeLocalCsvPreview()
+        assertEquals(null, vm.offlinePreviewState.value)
     }
 }

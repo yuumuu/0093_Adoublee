@@ -10,6 +10,7 @@ import com.example.adoublee.data.dto.ShareDto
 import com.example.adoublee.data.repository.ReportRepository
 import com.example.adoublee.data.repository.ShareRepository
 import com.example.adoublee.data.storage.ExportedCsvFile
+import com.example.adoublee.viewmodel.ShareSuccessType
 import com.example.adoublee.viewmodel.SharesViewModel
 import com.example.adoublee.viewmodel.UiState
 import kotlinx.coroutines.Dispatchers
@@ -260,5 +261,25 @@ class SharesViewModelTest {
         assertTrue(vm.listState.value is UiState.Loading)
         assertTrue(vm.availableReports.value.isEmpty())
         assertNull(vm.createdShare.value)
+    }
+
+    @Test
+    fun revokeShare_whileFilteringActiveRemovesItemAndEmitsSuccessEvent() = runTest {
+        val repo = FakeShareRepository()
+        val vm = SharesViewModel(repo, FakeReportRepositoryForShares(), autoLoad = false)
+
+        vm.onStatusFilterChange(ShareDto.STATUS_ACTIVE)
+        advanceUntilIdle()
+        assertTrue(vm.listState.value is UiState.Success)
+
+        vm.updateShareExpiry(id = 1L, expiresInDays = 30)
+        advanceUntilIdle()
+        assertEquals(ShareSuccessType.EXPIRY_UPDATED, vm.successEvent.value)
+        vm.clearSuccessEvent()
+
+        vm.revokeShare(id = 1L)
+        advanceUntilIdle()
+        assertEquals(ShareSuccessType.REVOKED, vm.successEvent.value)
+        assertTrue(vm.listState.value is UiState.Empty)
     }
 }

@@ -4,6 +4,7 @@ import com.example.adoublee.util.DateFormatter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 
 class DateFormatterTest {
 
@@ -32,5 +33,15 @@ class DateFormatterTest {
         assertTrue(formatted.contains("2026"))
         assertEquals("-", DateFormatter.formatShortDate(null))
         assertEquals("-", DateFormatter.formatShortDate("invalid"))
+    }
+
+    @Test
+    fun formatEpochMillisToWib_formatsTimestampInWib() {
+        // 2026-12-20T08:30:00Z == 2026-12-20T15:30:00+07:00
+        val epochMillis = Instant.parse("2026-12-20T08:30:00Z").toEpochMilli()
+        val formatted = DateFormatter.formatEpochMillisToWib(epochMillis)
+        assertTrue(formatted.contains("20"))
+        assertTrue(formatted.contains("2026"))
+        assertTrue(formatted.contains("15:30 WIB"))
     }
 }
