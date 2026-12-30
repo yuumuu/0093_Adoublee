@@ -2,7 +2,6 @@ package com.example.adoublee.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +32,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.adoublee.R
 import com.example.adoublee.ui.theme.AdoubleeTheme
+import com.example.adoublee.ui.theme.LocalAdoubleeDarkTheme
 import com.example.adoublee.ui.theme.StatusErrorBgDark
 import com.example.adoublee.ui.theme.StatusErrorBgLight
 import com.example.adoublee.ui.theme.StatusErrorTextDark
@@ -63,7 +63,7 @@ fun StatusBadge(
     tone: StatusTone,
     modifier: Modifier = Modifier
 ) {
-    val isDark = isSystemInDarkTheme()
+    val isDark = LocalAdoubleeDarkTheme.current
     val (bgColor, textColor) = when (tone) {
         StatusTone.SUCCESS -> if (isDark) {
             StatusSuccessBgDark to StatusSuccessTextDark
