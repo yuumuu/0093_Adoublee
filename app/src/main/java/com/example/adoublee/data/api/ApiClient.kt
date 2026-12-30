@@ -92,6 +92,7 @@ class ApiClient(
         val defaultJson: Json = Json {
             ignoreUnknownKeys = true
             explicitNulls = false
+            encodeDefaults = true
             coerceInputValues = true
         }
     }

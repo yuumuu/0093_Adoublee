@@ -35,7 +35,7 @@ data class AnalysisDto(
 data class CreateAnalysisRequestDto(
     @SerialName("source_id") val sourceId: Long,
     @SerialName("config_id") val configId: Long,
-    @SerialName("ai_consent") val aiConsent: Boolean = true
+    @SerialName("ai_consent") val aiConsent: Boolean
 )
 
 @Serializable

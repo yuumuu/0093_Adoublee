@@ -18,8 +18,8 @@ data class ConfigDto(
 data class CreateConfigRequestDto(
     val name: String,
     @SerialName("key_columns") val keyColumns: List<String>,
-    @SerialName("normalize_case") val normalizeCase: Boolean = true,
-    @SerialName("normalize_trim") val normalizeTrim: Boolean = true
+    @SerialName("normalize_case") val normalizeCase: Boolean,
+    @SerialName("normalize_trim") val normalizeTrim: Boolean
 )
 
 @Serializable

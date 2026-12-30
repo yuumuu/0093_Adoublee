@@ -2,6 +2,7 @@ package com.example.adoublee
 
 import com.example.adoublee.data.api.ApiClient
 import com.example.adoublee.data.api.ApiResult
+import com.example.adoublee.data.repository.DefaultAnalysisRepository
 import com.example.adoublee.data.repository.DefaultAuthRepository
 import com.example.adoublee.data.repository.DefaultHistoryRepository
 import com.example.adoublee.data.repository.DefaultReportRepository
@@ -292,5 +293,67 @@ class ApiEnvelopeIntegrationTest {
         assertEquals(409, error.httpStatus)
         assertTrue(error.message.contains("analisis yang berjalan", ignoreCase = true))
         assertEquals("active_access_token", tokenStore.access)
+    }
+
+    @Test
+    fun createAnalysis_serializesAiConsentTrueOnTheWire() = runTest {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(202)
+                .addHeader("Content-Type", "application/json")
+                .setBody(
+                    """
+                    {
+                      "id": 99,
+                      "source_id": 1,
+                      "config_id": 2,
+                      "status": "queued",
+                      "ai_status": "pending"
+                    }
+                    """.trimIndent()
+                )
+        )
+
+        val repo = DefaultAnalysisRepository(apiClient.analysisApi, apiClient.json)
+        val result = repo.createAnalysis(sourceId = 1L, configId = 2L, aiConsent = true)
+        assertTrue(result is ApiResult.Success)
+
+        val recorded = server.takeRequest()
+        val body = recorded.body.readUtf8()
+        assertEquals("POST", recorded.method)
+        assertEquals("/api/v1/analyses", recorded.path)
+        assertTrue(body.contains("\"source_id\":1"))
+        assertTrue(body.contains("\"config_id\":2"))
+        assertTrue(body.contains("\"ai_consent\":true"))
+    }
+
+    @Test
+    fun updateReport_omitsNullTitleEvenWithEncodeDefaults() = runTest {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .addHeader("Content-Type", "application/json")
+                .setBody(
+                    """
+                    {
+                      "data": {
+                        "id": 10,
+                        "analysis_id": 5,
+                        "title": "Judul Tetap",
+                        "notes": "Catatan baru"
+                      }
+                    }
+                    """.trimIndent()
+                )
+        )
+
+        val storage = LocalCsvStorage(tempFolder.newFolder("patch_report_csv"))
+        val repo = DefaultReportRepository(apiClient.reportApi, storage, apiClient.json)
+        val result = repo.updateReport(id = 10L, title = null, notes = "Catatan baru")
+        assertTrue(result is ApiResult.Success)
+
+        val body = server.takeRequest().body.readUtf8()
+        assertTrue(!body.contains("\"title\""))
+        assertTrue(body.contains("\"notes\":\"Catatan baru\""))
     }
 }
