@@ -28,7 +28,10 @@ android {
             buildConfigField("String", "BASE_URL", "\"$debugBaseUrl\"")
         }
         release {
-            buildConfigField("String", "BASE_URL", "\"https://api.adoublee.example/api/v1/\"")
+            val releaseBaseUrl = (project.findProperty("releaseBaseUrl") as? String)
+                ?.takeIf { it.isNotBlank() }
+                ?: "https://api.adoublee.example/api/v1/"
+            buildConfigField("String", "BASE_URL", "\"$releaseBaseUrl\"")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

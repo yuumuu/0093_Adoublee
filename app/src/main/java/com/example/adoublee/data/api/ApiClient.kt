@@ -32,9 +32,9 @@ class ApiClient(
 
     // Client polos khusus untuk POST /auth/refresh agar tidak memicu loop interceptor/authenticator.
     private val refreshClient: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .readTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .writeTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
                 .header("Accept", "application/json")
@@ -63,9 +63,9 @@ class ApiClient(
     )
 
     val okHttpClient: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        .readTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        .writeTimeout(TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .writeTimeout(WRITE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .addInterceptor(AuthInterceptor(tokenStore))
         .authenticator(authenticator)
         .addInterceptor(loggingInterceptor)
@@ -87,7 +87,9 @@ class ApiClient(
     val publicShareApi: PublicShareApi = publicRetrofit.create(PublicShareApi::class.java)
 
     companion object {
-        private const val TIMEOUT_SECONDS = 30L
+        private const val CONNECT_TIMEOUT_SECONDS = 30L
+        private const val READ_TIMEOUT_SECONDS = 90L
+        private const val WRITE_TIMEOUT_SECONDS = 60L
 
         val defaultJson: Json = Json {
             ignoreUnknownKeys = true
