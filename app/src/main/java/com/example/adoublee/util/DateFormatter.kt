@@ -24,6 +24,10 @@ object DateFormatter {
         return instant.atZone(wibZone).format(shortDateFormatter)
     }
 
+    fun formatEpochMillisToWib(epochMillis: Long): String {
+        return "${Instant.ofEpochMilli(epochMillis).atZone(wibZone).format(dateTimeFormatter)} WIB"
+    }
+
     private fun parseInstant(isoString: String?): Instant? {
         if (isoString.isNullOrBlank()) return null
         return runCatching { Instant.parse(isoString) }

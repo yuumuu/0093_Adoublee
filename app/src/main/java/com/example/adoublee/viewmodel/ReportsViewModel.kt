@@ -9,6 +9,8 @@ import com.example.adoublee.data.dto.ReportGroupDto
 import com.example.adoublee.data.repository.ReportRepository
 import com.example.adoublee.data.storage.ExportedCsvFile
 import com.example.adoublee.di.AppContainer
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -16,7 +18,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.File
+
+data class OfflineCsvPreviewState(
+    val fileName: String,
+    val rows: List<List<String>> = emptyList(),
+    val isLoading: Boolean = false
+)
 
 data class ReportsListData(
     val items: List<ReportDto>,
@@ -33,7 +42,8 @@ data class ReportDetailData(
 
 class ReportsViewModel(
     private val reportRepository: ReportRepository,
-    autoLoad: Boolean = true
+    autoLoad: Boolean = true,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
 
     private val _listState = MutableStateFlow<UiState<ReportsListData>>(UiState.Loading)
@@ -56,6 +66,9 @@ class ReportsViewModel(
 
     private val _exportError = MutableStateFlow<String?>(null)
     val exportError: StateFlow<String?> = _exportError.asStateFlow()
+
+    private val _offlinePreviewState = MutableStateFlow<OfflineCsvPreviewState?>(null)
+    val offlinePreviewState: StateFlow<OfflineCsvPreviewState?> = _offlinePreviewState.asStateFlow()
 
     private val _actionState = MutableStateFlow<UiState<ReportDto>?>(null)
     val actionState: StateFlow<UiState<ReportDto>?> = _actionState.asStateFlow()
@@ -89,6 +102,7 @@ class ReportsViewModel(
         _lastExportedFile.value = null
         _isExporting.value = false
         _exportError.value = null
+        _offlinePreviewState.value = null
         _actionState.value = null
         _deleteState.value = null
     }
@@ -254,6 +268,43 @@ class ReportsViewModel(
 
     fun readLocalCsvRows(fileName: String): List<List<String>> {
         return reportRepository.readLocalCsvRows(fileName)
+    }
+
+    fun openLocalCsvPreview(fileName: String) {
+        viewModelScope.launch {
+            _offlinePreviewState.value = OfflineCsvPreviewState(
+                fileName = fileName,
+                isLoading = true
+            )
+            val rows = withContext(ioDispatcher) {
+                reportRepository.readLocalCsvRows(fileName)
+            }
+            _offlinePreviewState.value = OfflineCsvPreviewState(
+                fileName = fileName,
+                rows = rows,
+                isLoading = false
+            )
+        }
+    }
+
+    fun closeLocalCsvPreview() {
+        _offlinePreviewState.value = null
+    }
+
+    suspend fun findReportIdByAnalysisId(analysisId: Long): Long? {
+        val cached = (_listState.value as? UiState.Success)
+            ?.data
+            ?.items
+            ?.firstOrNull { it.analysisId == analysisId }
+            ?.id
+        if (cached != null) return cached
+
+        val result = reportRepository.getReports(cursor = null, perPage = 50)
+        return (result as? ApiResult.Success)
+            ?.data
+            ?.data
+            ?.firstOrNull { it.analysisId == analysisId }
+            ?.id
     }
 
     fun deleteLocalExport(fileName: String) {

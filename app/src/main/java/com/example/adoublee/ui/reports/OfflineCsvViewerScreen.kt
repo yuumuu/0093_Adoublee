@@ -1,6 +1,8 @@
 package com.example.adoublee.ui.reports
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,12 +15,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -50,23 +54,22 @@ import com.example.adoublee.ui.components.ConfirmDialog
 import com.example.adoublee.ui.components.EmptyView
 import com.example.adoublee.ui.theme.AdoubleeTheme
 import com.example.adoublee.ui.theme.TabularNumberStyle
+import com.example.adoublee.util.DateFormatter
 import com.example.adoublee.util.FileHelper
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import com.example.adoublee.viewmodel.OfflineCsvPreviewState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OfflineCsvViewerScreen(
     exportedFiles: List<ExportedCsvFile>,
-    onReadRows: (String) -> List<List<String>>,
+    previewState: OfflineCsvPreviewState?,
+    onOpenPreview: (String) -> Unit,
+    onDismissPreview: () -> Unit,
     onShareFile: (String) -> Unit,
     onDeleteFile: (String) -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var previewFileName by remember { mutableStateOf<String?>(null) }
-    var previewRows by remember { mutableStateOf<List<List<String>>>(emptyList()) }
     var fileToDelete by remember { mutableStateOf<ExportedCsvFile?>(null) }
 
     Scaffold(
@@ -117,10 +120,7 @@ fun OfflineCsvViewerScreen(
                     items(exportedFiles, key = { it.fileName }) { file ->
                         ExportedCsvCard(
                             file = file,
-                            onReadClick = {
-                                previewRows = onReadRows(file.fileName)
-                                previewFileName = file.fileName
-                            },
+                            onReadClick = { onOpenPreview(file.fileName) },
                             onShareClick = { onShareFile(file.fileName) },
                             onDeleteClick = { fileToDelete = file }
                         )
@@ -130,11 +130,10 @@ fun OfflineCsvViewerScreen(
         }
     }
 
-    previewFileName?.let { fileName ->
+    previewState?.let { state ->
         CsvPreviewDialog(
-            fileName = fileName,
-            rows = previewRows,
-            onDismiss = { previewFileName = null }
+            previewState = state,
+            onDismiss = onDismissPreview
         )
     }
 
@@ -160,8 +159,7 @@ private fun ExportedCsvCard(
     onDeleteClick: () -> Unit
 ) {
     val dateText = remember(file.lastModifiedMillis) {
-        SimpleDateFormat("dd MMM yyyy, HH:mm", Locale.forLanguageTag("id-ID"))
-            .format(Date(file.lastModifiedMillis))
+        DateFormatter.formatEpochMillisToWib(file.lastModifiedMillis)
     }
 
     AdoubleeCard {
@@ -219,49 +217,64 @@ private fun ExportedCsvCard(
 
 @Composable
 private fun CsvPreviewDialog(
-    fileName: String,
-    rows: List<List<String>>,
+    previewState: OfflineCsvPreviewState,
     onDismiss: () -> Unit
 ) {
+    val horizontalScrollState = rememberScrollState()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
             Text(
-                text = fileName,
+                text = previewState.fileName,
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
         },
         text = {
-            if (rows.isEmpty()) {
-                Text(
-                    text = stringResource(R.string.offline_exports_preview_empty),
-                    style = MaterialTheme.typography.bodyMedium
-                )
-            } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 360.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    itemsIndexed(rows) { index, cols ->
-                        Column {
-                            Text(
-                                text = cols.joinToString(" | "),
-                                style = MaterialTheme.typography.bodyMedium.merge(TabularNumberStyle),
-                                fontWeight = if (index == 0) FontWeight.Bold else FontWeight.Normal,
-                                color = if (index == 0) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                }
-                            )
-                            HorizontalDivider(
-                                modifier = Modifier.padding(top = 6.dp),
-                                color = MaterialTheme.colorScheme.outlineVariant
-                            )
+            when {
+                previewState.isLoading -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(120.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                }
+                previewState.rows.isEmpty() -> {
+                    Text(
+                        text = stringResource(R.string.offline_exports_preview_empty),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(max = 360.dp)
+                            .horizontalScroll(horizontalScrollState),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        itemsIndexed(previewState.rows) { index, cols ->
+                            Column {
+                                Text(
+                                    text = cols.joinToString(" | "),
+                                    style = MaterialTheme.typography.bodyMedium.merge(TabularNumberStyle),
+                                    softWrap = false,
+                                    fontWeight = if (index == 0) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (index == 0) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    }
+                                )
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(top = 6.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant
+                                )
+                            }
                         }
                     }
                 }
@@ -287,7 +300,9 @@ private fun OfflineCsvViewerScreenPreview() {
                     lastModifiedMillis = 1765500000000L
                 )
             ),
-            onReadRows = { emptyList() },
+            previewState = null,
+            onOpenPreview = {},
+            onDismissPreview = {},
             onShareFile = {},
             onDeleteFile = {},
             onBackClick = {}

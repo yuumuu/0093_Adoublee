@@ -66,6 +66,7 @@ import com.example.adoublee.ui.theme.AdoubleeTheme
 import com.example.adoublee.ui.theme.HoneyAmber
 import com.example.adoublee.ui.theme.NeutralTextPrimaryLight
 import com.example.adoublee.util.DateFormatter
+import com.example.adoublee.viewmodel.ShareSuccessType
 import com.example.adoublee.viewmodel.SharesListData
 import com.example.adoublee.viewmodel.UiState
 import kotlinx.coroutines.launch
@@ -80,6 +81,7 @@ fun SharesListScreen(
     createdShare: CreatedShareResponseDto?,
     isSubmitting: Boolean,
     actionMessage: String?,
+    successEvent: ShareSuccessType?,
     preselectedReportId: Long?,
     onPreselectedReportConsumed: () -> Unit,
     onSearchQueryChange: (String) -> Unit,
@@ -91,6 +93,7 @@ fun SharesListScreen(
     onRevokeShare: (shareId: Long) -> Unit,
     onDismissCreatedShare: () -> Unit,
     onActionMessageShown: () -> Unit,
+    onSuccessEventShown: () -> Unit,
     onShareExternal: (deepLink: String, token: String) -> Unit,
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -110,6 +113,22 @@ fun SharesListScreen(
 
     val copiedLinkMsg = stringResource(R.string.share_copied_link)
     val copiedTokenMsg = stringResource(R.string.share_copied_token)
+    val updatedMsg = stringResource(R.string.share_updated_feedback)
+    val revokedMsg = stringResource(R.string.share_revoked_feedback)
+
+    LaunchedEffect(successEvent) {
+        when (successEvent) {
+            ShareSuccessType.EXPIRY_UPDATED -> {
+                snackbarHostState.showSnackbar(updatedMsg)
+                onSuccessEventShown()
+            }
+            ShareSuccessType.REVOKED -> {
+                snackbarHostState.showSnackbar(revokedMsg)
+                onSuccessEventShown()
+            }
+            null -> Unit
+        }
+    }
 
     LaunchedEffect(preselectedReportId) {
         if (preselectedReportId != null && preselectedReportId > 0L) {
@@ -470,6 +489,7 @@ private fun SharesListScreenPreview() {
             createdShare = null,
             isSubmitting = false,
             actionMessage = null,
+            successEvent = null,
             preselectedReportId = null,
             onPreselectedReportConsumed = {},
             onSearchQueryChange = {},
@@ -481,6 +501,7 @@ private fun SharesListScreenPreview() {
             onRevokeShare = {},
             onDismissCreatedShare = {},
             onActionMessageShown = {},
+            onSuccessEventShown = {},
             onShareExternal = { _, _ -> },
             onBackClick = {}
         )

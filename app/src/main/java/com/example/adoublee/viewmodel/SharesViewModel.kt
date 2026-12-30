@@ -12,6 +12,11 @@ import com.example.adoublee.data.repository.ReportRepository
 import com.example.adoublee.data.repository.ShareRepository
 import com.example.adoublee.di.AppContainer
 import kotlinx.coroutines.Job
+
+enum class ShareSuccessType {
+    EXPIRY_UPDATED,
+    REVOKED
+}
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -51,6 +56,9 @@ class SharesViewModel(
     private val _actionMessage = MutableStateFlow<String?>(null)
     val actionMessage: StateFlow<String?> = _actionMessage.asStateFlow()
 
+    private val _successEvent = MutableStateFlow<ShareSuccessType?>(null)
+    val successEvent: StateFlow<ShareSuccessType?> = _successEvent.asStateFlow()
+
     private var searchJob: Job? = null
     private var hasLoaded = false
 
@@ -78,6 +86,7 @@ class SharesViewModel(
         _createdShare.value = null
         _isSubmitting.value = false
         _actionMessage.value = null
+        _successEvent.value = null
     }
 
     fun loadShares() {
@@ -187,7 +196,10 @@ class SharesViewModel(
             _isSubmitting.value = true
             _actionMessage.value = null
             when (val result = shareRepository.updateShare(id, expiresInDays)) {
-                is ApiResult.Success -> replaceItemInList(result.data)
+                is ApiResult.Success -> {
+                    replaceItemInList(result.data)
+                    _successEvent.value = ShareSuccessType.EXPIRY_UPDATED
+                }
                 is ApiResult.Error -> _actionMessage.value = result.message
             }
             _isSubmitting.value = false
@@ -199,7 +211,10 @@ class SharesViewModel(
             _isSubmitting.value = true
             _actionMessage.value = null
             when (val result = shareRepository.revokeShare(id)) {
-                is ApiResult.Success -> replaceItemInList(result.data)
+                is ApiResult.Success -> {
+                    replaceItemInList(result.data)
+                    _successEvent.value = ShareSuccessType.REVOKED
+                }
                 is ApiResult.Error -> _actionMessage.value = result.message
             }
             _isSubmitting.value = false
@@ -214,12 +229,21 @@ class SharesViewModel(
         _actionMessage.value = null
     }
 
+    fun clearSuccessEvent() {
+        _successEvent.value = null
+    }
+
     private fun replaceItemInList(updated: ShareDto) {
         val current = (_listState.value as? UiState.Success)?.data ?: return
-        val updatedItems = current.items.map { item ->
-            if (item.id == updated.id) updated else item
+        val statusFilter = _selectedStatus.value
+        val updatedItems = current.items
+            .map { item -> if (item.id == updated.id) updated else item }
+            .filter { item -> statusFilter == null || item.statusKey == statusFilter }
+        _listState.value = if (updatedItems.isEmpty()) {
+            UiState.Empty
+        } else {
+            UiState.Success(current.copy(items = updatedItems))
         }
-        _listState.value = UiState.Success(current.copy(items = updatedItems))
     }
 
     companion object {

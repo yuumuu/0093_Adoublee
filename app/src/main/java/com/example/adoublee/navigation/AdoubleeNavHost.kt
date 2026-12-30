@@ -6,7 +6,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.launch
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -61,6 +63,7 @@ fun AdoubleeNavHost(
     val authActionState by authViewModel.authActionState.collectAsStateWithLifecycle()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    val scope = rememberCoroutineScope()
 
     LaunchedEffect(sessionState) {
         when (val state = sessionState) {
@@ -222,7 +225,16 @@ fun AdoubleeNavHost(
                     configsViewModel.prepareCreate()
                     navController.navigate(AdoubleeRoutes.configCreate())
                 },
-                onOpenReportsTab = { navigateToTopLevelTab(AdoubleeRoutes.REPORTS) }
+                onOpenReportForAnalysis = { analysisId ->
+                    scope.launch {
+                        val reportId = reportsViewModel.findReportIdByAnalysisId(analysisId)
+                        if (reportId != null) {
+                            navController.navigate(AdoubleeRoutes.reportDetail(reportId))
+                        } else {
+                            navigateToTopLevelTab(AdoubleeRoutes.REPORTS)
+                        }
+                    }
+                }
             )
 
             reportsNavGraph(

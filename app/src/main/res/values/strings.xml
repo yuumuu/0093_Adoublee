@@ -290,6 +290,8 @@
     <string name="share_copied_token">Token disalin ke papan klip.</string>
     <string name="share_chooser_title">Bagikan Tautan Laporan Adoublee</string>
     <string name="share_message_template">Buka laporan duplikasi Adoublee melalui tautan berikut (berlaku terbatas):\n%1$s\n\nAtau masukkan token di aplikasi Adoublee:\n%2$s</string>
+    <string name="share_updated_feedback">Masa berlaku tautan diperbarui.</string>
+    <string name="share_revoked_feedback">Tautan berhasil dicabut.</string>
 
     <!-- Histori Analisis -->
     <string name="history_title">Histori Analisis</string>

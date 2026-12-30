@@ -1,5 +1,6 @@
 package com.example.adoublee.navigation
 
+import android.widget.Toast
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
@@ -52,6 +53,7 @@ fun NavGraphBuilder.reportsNavGraph(
         val context = LocalContext.current
         val chooserTitle = stringResource(R.string.report_share_csv_chooser)
         val exportedFiles by reportsViewModel.exportedFiles.collectAsStateWithLifecycle()
+        val offlinePreviewState by reportsViewModel.offlinePreviewState.collectAsStateWithLifecycle()
 
         LaunchedEffect(Unit) {
             reportsViewModel.loadLocalExports()
@@ -59,14 +61,19 @@ fun NavGraphBuilder.reportsNavGraph(
 
         OfflineCsvViewerScreen(
             exportedFiles = exportedFiles,
-            onReadRows = { fileName -> reportsViewModel.readLocalCsvRows(fileName) },
+            previewState = offlinePreviewState,
+            onOpenPreview = { fileName -> reportsViewModel.openLocalCsvPreview(fileName) },
+            onDismissPreview = { reportsViewModel.closeLocalCsvPreview() },
             onShareFile = { fileName ->
                 reportsViewModel.getLocalExportFile(fileName)?.let { file ->
                     ShareHelper.shareCsvFile(context, file, chooserTitle)
                 }
             },
             onDeleteFile = { fileName -> reportsViewModel.deleteLocalExport(fileName) },
-            onBackClick = { navController.popBackStack() }
+            onBackClick = {
+                reportsViewModel.closeLocalCsvPreview()
+                navController.popBackStack()
+            }
         )
     }
 
@@ -99,6 +106,11 @@ fun NavGraphBuilder.reportsNavGraph(
 
         LaunchedEffect(lastExportedFile) {
             val exported = lastExportedFile ?: return@LaunchedEffect
+            Toast.makeText(
+                context,
+                context.getString(R.string.report_export_success, exported.fileName),
+                Toast.LENGTH_SHORT
+            ).show()
             reportsViewModel.getLocalExportFile(exported.fileName)?.let { file ->
                 ShareHelper.shareCsvFile(context, file, chooserTitle)
             }

@@ -19,7 +19,7 @@ fun NavGraphBuilder.analysesNavGraph(
     analysesViewModel: AnalysesViewModel,
     onAddSourceClick: () -> Unit,
     onAddConfigClick: () -> Unit,
-    onOpenReportsTab: () -> Unit
+    onOpenReportForAnalysis: (Long) -> Unit
 ) {
     composable(route = AdoubleeRoutes.ANALYSES) {
         LaunchedEffect(Unit) {
@@ -144,7 +144,7 @@ fun NavGraphBuilder.analysesNavGraph(
                 analysesViewModel.updateAnalysis(analysisId, label, configId)
             },
             onDeleteConfirm = { analysesViewModel.deleteAnalysis(analysisId) },
-            onOpenReportClick = { onOpenReportsTab() },
+            onOpenReportClick = { id -> onOpenReportForAnalysis(id) },
             onBackClick = {
                 analysesViewModel.stopPolling()
                 analysesViewModel.loadAnalyses()

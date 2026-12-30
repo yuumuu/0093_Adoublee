@@ -47,6 +47,7 @@ fun NavGraphBuilder.sharesNavGraph(
         val createdShare by sharesViewModel.createdShare.collectAsStateWithLifecycle()
         val isSubmitting by sharesViewModel.isSubmitting.collectAsStateWithLifecycle()
         val actionMessage by sharesViewModel.actionMessage.collectAsStateWithLifecycle()
+        val successEvent by sharesViewModel.successEvent.collectAsStateWithLifecycle()
 
         LaunchedEffect(Unit) {
             sharesViewModel.ensureLoaded()
@@ -60,6 +61,7 @@ fun NavGraphBuilder.sharesNavGraph(
             createdShare = createdShare,
             isSubmitting = isSubmitting,
             actionMessage = actionMessage,
+            successEvent = successEvent,
             preselectedReportId = pendingPreselectId,
             onPreselectedReportConsumed = { pendingPreselectId = null },
             onSearchQueryChange = sharesViewModel::onSearchQueryChange,
@@ -71,6 +73,7 @@ fun NavGraphBuilder.sharesNavGraph(
             onRevokeShare = { shareId -> sharesViewModel.revokeShare(shareId) },
             onDismissCreatedShare = { sharesViewModel.dismissCreatedShare() },
             onActionMessageShown = { sharesViewModel.clearActionMessage() },
+            onSuccessEventShown = { sharesViewModel.clearSuccessEvent() },
             onShareExternal = { deepLink, token ->
                 val message = context.getString(R.string.share_message_template, deepLink, token)
                 ShareHelper.sharePlainText(context, message, chooserTitle)
