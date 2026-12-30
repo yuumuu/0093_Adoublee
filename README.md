@@ -105,3 +105,38 @@ adb shell am start -a android.intent.action.VIEW -d "adoublee://share/<TOKEN_SHA
 ```
 
 ---
+
+## 4. Progress Mingguan (Weekly Progress)
+
+Berikut adalah linimasa pengembangan proyek **Adoublee Android App** yang direkonstruksi secara riil berdasarkan riwayat git commit:
+
+📅 **Minggu 1 (14 November 2026 – 21 November 2026)**
+- **Inisialisasi Proyek & Lingkungan** (`3f7db43`, `2bde638`): Setup awal template Jetpack Compose Material 3, konfigurasi default JDK, dan pengaturan Gradle wrapper.
+
+📅 **Minggu 2 (22 November 2026 – 28 November 2026)**
+- **Dokumentasi, Dependensi & Jaringan Debug** (`fd7eef0`, `edd7e08`, `deb0d8a`, `4e6e666`, `d211419`, `9962866`): Dokumentasi kontrak API & roadmap, pembaruan `.gitignore`, registrasi dependensi `kotlinx.serialization`, Retrofit, OkHttp, Navigation Compose, Lifecycle, DataStore, `BuildConfig.BASE_URL`, izin internet, *network security config* debug, dan *intent-filter* deep link `adoublee://share`.
+- **Tema, Komponen Global & Autentikasi Awal** (`89b6a55`, `ba027ac`, `2f3ca61`, `a62eb48`, `c60b580`, `faf62b7`, `9524641`): Palet warna awal, tipografi, dimensi, string Bahasa Indonesia, komponen global *reusable*, `UiState`, Manual DI `AppContainer`, layar *Welcome* (dengan logo Adoublee & aksen oranye), *Login*, *Register*, serta kerangka `AdoubleeNavHost`.
+- **Spesifikasi SRS & Fondasi Error Handling** (`93d3c14`, `609ee1d`): Pembaruan `SRS_MOBILE_APP.md` beserta aset logo/favicon, `ApiResult`, `DataEnvelope`, `CursorPageDto`, dan parser error RFC 7807 `ProblemDetails`.
+
+📅 **Minggu 3 (29 November 2026 – 5 Desember 2026)**
+- **Keamanan Token & Autentikasi JWT** (`4d122b3`, `a4897bb`, `89290d0`, `f153253`, `436e2be`, `5eaaf23`, `c20f39e`, `2bce15f`): `CryptoManager` (Android Keystore AES-256-GCM), `EncryptedTokenStorage` (DataStore), `SessionManager`, `AuthInterceptor`, `TokenRefreshAuthenticator` berbasis `Mutex` (*single-flight*), `AuthApi`, `ApiClient`, `AuthRepository`, `AuthViewModel`, proteksi sesi di `NavHost`, dan unit test autentikasi.
+- **Pondasi Sumber Data & Laporan** (`185e74c`, `f6d1f36`, `2185040`, `5028630`): `DateFormatter` (WIB), `FileHelper` (validasi 5 MB & ekstensi CSV/XLSX), `safeVoidApiCall`, DTO `Source` & `Report`, `SourceApi`, `ReportApi`, dan `SourceRepository`.
+
+📅 **Minggu 4 (8 Desember 2026 – 14 Desember 2026)**
+- **Beranda & Manajemen Sumber Data (CRUDS)** (`c9f1ea4`, `c946fb3`, `9167e58`, `4b0aa67`, `636195c`): Komponen `SearchBarField`, `LoadMoreFooter`, `AdoubleeCard`, `MainBottomBar`, `HomeScreen` + `HomeViewModel`, serta CRUDS Sumber Data lengkap (*file picker*, tautan HTTPS/Google Sheets, detail kolom dinamis, ubah nama, hapus) beserta unit test.
+- **Konfigurasi Analisis (CRUDS)** (`ff7d465`, `4261395`, `f077da0`, `d7287a4`, `c1a0eb1`, `e6de0de`): DTO, `ConfigApi`, `ConfigRepository`, `ConfigsViewModel`, `ConfigsListScreen`, `ConfigFormScreen` dengan pemilihan kolom dinamis, navigasi, dan unit test.
+- **Audit Kualitas & Sistem Desain 60-30-10** (`42dc145`, `9a1a164`, `20a1c36`, `cefbed0`): Adopsi palet **Adoublee Presisi (60-30-10)** selaras web Laravel, perbaikan *launch request* sebelum login (`autoLoad = false`), perbaikan *back stack* deep link & `onNewIntent`, pemecahan `AdoubleeNavHost` menjadi `*NavGraph.kt` modular, dan pengetatan validasi URL tamu.
+- **Fondasi Analisis Duplikasi** (`5f1b686`, `ac4e253`, `be86a3c`, `5523c3c`): DTO `Analysis` lengkap status AI, `AnalysisApi`, `AnalysisRepository`, dan `AnalysesViewModel` dengan filter, paginasi, serta polling otomatis 3 detik.
+
+📅 **Minggu 5 (16 Desember 2026 – 21 Desember 2026)**
+- **Layar Analisis & Persetujuan AI (CRUDS)** (`d6d24a6`, `2b50870`, `17257ce`): `AnalysesListScreen`, `NewAnalysisScreen` (dialog `ai_consent` wajib), `AnalysisDetailScreen` (polling sadar *lifecycle*, `retry`, ubah label/konfigurasi, hapus), `AnalysesNavGraph`, dan unit test polling.
+- **Laporan (CRUDS) & Ekspor CSV Offline** (`8e51e16`, `07acc3a`, `2e975b0`, `f92cdbc`, `76d0955`, `168a50c`, `ae9c5dd`): `LocalCsvStorage`, `FileProvider` & `ShareHelper`, `ReportRepository`, `ReportsViewModel`, `ReportsListScreen`, `ReportDetailScreen` (ringkasan AI, paginasi kelompok duplikat, edit judul/catatan, ekspor CSV), `OfflineCsvViewerScreen` (baca ulang tanpa internet), `ReportsNavGraph`, dan unit test.
+- **DTO Tautan Bagikan** (`cd77553`): `ShareDto`, `CreateShareRequestDto`, `UpdateShareRequestDto`, `CreatedShareResponseDto` (*flat* one-time token), dan `PublicShareDto`.
+
+📅 **Minggu 6 (22 Desember 2026 – 28 Desember 2026)**
+- **Tautan Bagikan (CRUDS) & API Publik** (`9e518ef`, `500bea5`, `a0d5dbd`, `9daa08a`, `c3bff67`): `ShareApi`, `PublicShareApi` (tanpa header `Authorization`), `ShareRepository`, `SharesViewModel`, `SharesListScreen` & `ShareDialogs` (modal token sekali tampil, salin papan klip, ubah masa berlaku 1/7/30 hari, cabut), `SharesNavGraph`, dan unit test.
+- **Histori, Profil & Penampil Tamu** (`6a88728`, `accc67b`, `01b0dd4`, `b53aeac`, `a80f106`, `2edf31a`): `HistoryApi`, `HistoryRepository`, `AppPreferences` (`ThemeMode`), metode `updateProfile`/`changePassword`/`deleteAccount` pada `AuthRepository`, `HistoryViewModel`, `ProfileViewModel`, `PublicShareViewModel`, `HistoryScreen`, `ProfileScreen`, `GuestReportScreen` (*read-only*, `Tautan tidak tersedia`), `HistoryProfileNavGraph`, tema reaktif di `MainActivity`, penghapusan seluruh placeholder, dan unit test Fase 8.
+- **Tes Integrasi Envelope API** (`4cedd65`): Pengujian `MockWebServer` untuk *flat JSON* vs *wrapped `{ "data" }`*, `CursorPaginator`, *public share* tanpa `Bearer` & tanpa refresh loop pada `404`, serta respons `204`/`409`.
+
+📅 **Minggu 7 (29 Desember 2026 – 30 Desember 2026)**
+- **Polish Akhir & Dokumentasi** (`3fbf272`, `3cbbb08`): Penyempurnaan KDoc `AppContainer`, penggantian `ExampleUnitTest` bawaan menjadi `DateFormatterTest`, serta penyusunan `README.md` (fitur, arsitektur, cara menjalankan aplikasi, dan Base URL emulator) beserta bagian *Progress Mingguan* ini.
