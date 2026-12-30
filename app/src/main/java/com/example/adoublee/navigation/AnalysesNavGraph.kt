@@ -81,8 +81,12 @@ fun NavGraphBuilder.analysesNavGraph(
             preselectedSourceId = rawSourceId.takeIf { it > 0L },
             isLoading = actionState is UiState.Loading,
             errorMessage = (actionState as? UiState.Error)?.message,
-            onStartAnalysis = { sourceId, configId ->
-                analysesViewModel.createAnalysis(sourceId = sourceId, configId = configId)
+            onStartAnalysis = { sourceId, configId, context ->
+                analysesViewModel.createAnalysis(
+                    sourceId = sourceId,
+                    configId = configId,
+                    context = context
+                )
             },
             onAddSourceClick = onAddSourceClick,
             onAddConfigClick = onAddConfigClick,

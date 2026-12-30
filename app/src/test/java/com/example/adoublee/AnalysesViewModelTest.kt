@@ -31,6 +31,7 @@ private class FakeAnalysisRepository : AnalysisRepository {
     val statusSequence = ArrayDeque<AnalysisDto>()
     var getAnalysesCalls = 0
     var getAnalysisCalls = 0
+    var lastContext: String? = null
     var retryResult: ApiResult<AnalysisDto> = ApiResult.Success(
         AnalysisDto(id = 1L, status = "queued", aiStatus = "pending")
     )
@@ -60,10 +61,18 @@ private class FakeAnalysisRepository : AnalysisRepository {
     override suspend fun createAnalysis(
         sourceId: Long,
         configId: Long,
-        aiConsent: Boolean
+        aiConsent: Boolean,
+        context: String?
     ): ApiResult<AnalysisDto> {
+        lastContext = context
         return ApiResult.Success(
-            AnalysisDto(id = 7L, sourceId = sourceId, configId = configId, status = "queued")
+            AnalysisDto(
+                id = 7L,
+                sourceId = sourceId,
+                configId = configId,
+                context = context,
+                status = "queued"
+            )
         )
     }
 
@@ -223,5 +232,20 @@ class AnalysesViewModelTest {
 
         assertEquals("done", (vm.detailState.value as UiState.Success).data.status)
         assertFalse(vm.isPolling.value)
+    }
+
+    @Test
+    fun createAnalysis_forwardsContextToRepository() = runTest {
+        val repo = FakeAnalysisRepository()
+        val vm = AnalysesViewModel(repo, EmptySourceRepo(), EmptyConfigRepo(), autoLoad = false)
+
+        vm.createAnalysis(sourceId = 3L, configId = 5L, context = "Cari ide tugas akhir yang mirip")
+        advanceUntilIdle()
+
+        assertEquals("Cari ide tugas akhir yang mirip", repo.lastContext)
+        assertEquals(
+            "Cari ide tugas akhir yang mirip",
+            (vm.actionState.value as UiState.Success).data.context
+        )
     }
 }

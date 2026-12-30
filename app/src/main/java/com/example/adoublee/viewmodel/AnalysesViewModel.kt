@@ -163,13 +163,14 @@ class AnalysesViewModel(
         }
     }
 
-    fun createAnalysis(sourceId: Long, configId: Long) {
+    fun createAnalysis(sourceId: Long, configId: Long, context: String? = null) {
         viewModelScope.launch {
             _actionState.value = UiState.Loading
             val result = analysisRepository.createAnalysis(
                 sourceId = sourceId,
                 configId = configId,
-                aiConsent = true
+                aiConsent = true,
+                context = context
             )
             _actionState.value = when (result) {
                 is ApiResult.Success -> {

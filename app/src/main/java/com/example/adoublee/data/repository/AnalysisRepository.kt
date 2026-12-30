@@ -26,7 +26,8 @@ interface AnalysisRepository {
     suspend fun createAnalysis(
         sourceId: Long,
         configId: Long,
-        aiConsent: Boolean
+        aiConsent: Boolean,
+        context: String? = null
     ): ApiResult<AnalysisDto>
 
     suspend fun updateAnalysis(
@@ -73,14 +74,16 @@ class DefaultAnalysisRepository(
     override suspend fun createAnalysis(
         sourceId: Long,
         configId: Long,
-        aiConsent: Boolean
+        aiConsent: Boolean,
+        context: String?
     ): ApiResult<AnalysisDto> {
         return safeApiCall(json) {
             analysisApi.createAnalysis(
                 CreateAnalysisRequestDto(
                     sourceId = sourceId,
                     configId = configId,
-                    aiConsent = aiConsent
+                    aiConsent = aiConsent,
+                    context = context?.trim()?.takeIf { it.isNotEmpty() }
                 )
             )
         }

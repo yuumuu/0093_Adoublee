@@ -23,8 +23,13 @@ data class ReportGroupDto(
     val id: Long = 0,
     @SerialName("key_value") val keyValue: String,
     @SerialName("row_numbers") val rowNumbers: List<Int> = emptyList(),
-    @SerialName("row_count") val rowCount: Int = 0
-)
+    @SerialName("row_count") val rowCount: Int = 0,
+    @SerialName("match_type") val matchType: String = "exact",
+    val reason: String? = null
+) {
+    val isAiSimilar: Boolean
+        get() = matchType == "ai_similar"
+}
 
 @Serializable
 data class UpdateReportRequestDto(

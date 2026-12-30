@@ -138,10 +138,26 @@ fun DuplicateGroupCard(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
-            StatusBadge(
-                label = stringResource(R.string.report_group_count_badge, group.rowCount),
-                tone = StatusTone.WARNING
-            )
+            if (group.isAiSimilar) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    StatusBadge(
+                        label = stringResource(R.string.report_group_match_ai),
+                        tone = StatusTone.WARNING
+                    )
+                    StatusBadge(
+                        label = stringResource(R.string.report_group_count_badge, group.rowCount),
+                        tone = StatusTone.NEUTRAL
+                    )
+                }
+            } else {
+                StatusBadge(
+                    label = stringResource(R.string.report_group_count_badge, group.rowCount),
+                    tone = StatusTone.WARNING
+                )
+            }
         }
 
         if (secondaryDetails.isNotEmpty()) {
@@ -153,6 +169,22 @@ fun DuplicateGroupCard(
                 maxLines = if (expanded) Int.MAX_VALUE else 3,
                 overflow = TextOverflow.Ellipsis
             )
+        }
+
+        if (!group.reason.isNullOrBlank()) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Surface(
+                color = MaterialTheme.colorScheme.tertiaryContainer,
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = stringResource(R.string.report_group_reason_label, group.reason),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onTertiaryContainer,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                )
+            }
         }
 
         if (isLongText) {

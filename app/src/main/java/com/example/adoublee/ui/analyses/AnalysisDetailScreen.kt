@@ -242,6 +242,12 @@ fun AnalysisDetailScreen(
                             label = stringResource(R.string.analysis_created_label),
                             value = DateFormatter.formatIsoToWib(analysis.createdAt)
                         )
+                        if (!analysis.context.isNullOrBlank()) {
+                            MetaRow(
+                                label = stringResource(R.string.analysis_context_label),
+                                value = analysis.context
+                            )
+                        }
                         if (!analysis.finishedAt.isNullOrBlank()) {
                             MetaRow(
                                 label = stringResource(R.string.analysis_finished_label),

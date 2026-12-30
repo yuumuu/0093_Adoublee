@@ -182,9 +182,13 @@
     <string name="new_analysis_no_configs">Belum ada konfigurasi. Buat konfigurasi kolom kunci terlebih dahulu.</string>
     <string name="new_analysis_add_source_action">Tambah Sumber</string>
     <string name="new_analysis_add_config_action">Buat Konfigurasi</string>
+    <string name="new_analysis_context_label">Konteks Analisis AI (Opsional)</string>
+    <string name="new_analysis_context_hint">Contoh: Cek judul &amp; deskripsi proyek yang idenya mirip meski bahasanya berbeda.</string>
+    <string name="new_analysis_context_helper">Membantu AI memverifikasi data yang mirip secara makna, bukan hanya sama persis.</string>
+    <string name="analysis_context_label">Konteks Analisis</string>
     <string name="new_analysis_start_btn">Mulai Analisis</string>
     <string name="ai_consent_title">Persetujuan Pemrosesan AI</string>
-    <string name="ai_consent_body">Untuk membuat ringkasan laporan otomatis, hanya ringkasan statistik dan maksimal 20 baris contoh yang dikirim ke layanan AI (tidak pernah seluruh berkas). Ringkasan AI dapat mengandung kesalahan dan perlu diverifikasi.</string>
+    <string name="ai_consent_body">Untuk membuat ringkasan laporan dan memverifikasi kemiripan data, hanya ringkasan statistik, konteks analisis (jika diisi), dan maksimal 20 baris contoh/kandidat duplikat yang dikirim ke layanan AI (tidak pernah seluruh berkas). Hasil AI dapat mengandung kesalahan dan perlu diverifikasi.</string>
     <string name="ai_consent_checkbox">Saya menyetujui pengiriman ringkasan dan maksimal 20 baris contoh ke layanan AI.</string>
     <string name="ai_consent_confirm_btn">Setuju &amp; Mulai</string>
     <string name="analysis_detail_title">Status Analisis</string>
@@ -229,6 +233,8 @@
     <string name="report_groups_title">Kelompok Duplikat</string>
     <string name="report_groups_empty">Tidak ditemukan baris duplikat pada analisis ini.</string>
     <string name="report_group_count_badge">%1$d baris</string>
+    <string name="report_group_match_ai">Mirip (AI)</string>
+    <string name="report_group_reason_label">Alasan AI: %1$s</string>
     <string name="report_group_rows_label">Nomor baris: %1$s</string>
     <string name="report_group_expand">Lihat selengkapnya</string>
     <string name="report_group_collapse">Ringkas</string>

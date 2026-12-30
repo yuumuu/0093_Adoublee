@@ -9,6 +9,7 @@ data class AnalysisDto(
     @SerialName("source_id") val sourceId: Long? = null,
     @SerialName("config_id") val configId: Long? = null,
     val label: String? = null,
+    val context: String? = null,
     val status: String = "queued",
     @SerialName("ai_status") val aiStatus: String = "pending",
     @SerialName("ai_error") val aiError: String? = null,
@@ -35,7 +36,8 @@ data class AnalysisDto(
 data class CreateAnalysisRequestDto(
     @SerialName("source_id") val sourceId: Long,
     @SerialName("config_id") val configId: Long,
-    @SerialName("ai_consent") val aiConsent: Boolean
+    @SerialName("ai_consent") val aiConsent: Boolean,
+    val context: String? = null
 )
 
 @Serializable

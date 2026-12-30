@@ -61,7 +61,7 @@ fun NewAnalysisScreen(
     preselectedSourceId: Long?,
     isLoading: Boolean,
     errorMessage: String?,
-    onStartAnalysis: (sourceId: Long, configId: Long) -> Unit,
+    onStartAnalysis: (sourceId: Long, configId: Long, context: String?) -> Unit,
     onAddSourceClick: () -> Unit,
     onAddConfigClick: () -> Unit,
     onBackClick: () -> Unit,
@@ -69,6 +69,7 @@ fun NewAnalysisScreen(
 ) {
     var selectedSourceId by rememberSaveable { mutableStateOf(preselectedSourceId) }
     var selectedConfigId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var analysisContext by rememberSaveable { mutableStateOf("") }
     var sourceExpanded by remember { mutableStateOf(false) }
     var configExpanded by remember { mutableStateOf(false) }
     var showConsentDialog by remember { mutableStateOf(false) }
@@ -232,6 +233,24 @@ fun NewAnalysisScreen(
                 }
             }
 
+            AdoubleeCard {
+                Text(
+                    text = stringResource(R.string.new_analysis_context_label),
+                    style = MaterialTheme.typography.titleMedium
+                )
+                Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_small)))
+                OutlinedTextField(
+                    value = analysisContext,
+                    onValueChange = { if (it.length <= 1000) analysisContext = it },
+                    minLines = 2,
+                    maxLines = 4,
+                    placeholder = { Text(text = stringResource(R.string.new_analysis_context_hint)) },
+                    supportingText = { Text(text = stringResource(R.string.new_analysis_context_helper)) },
+                    shape = fieldShape,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
+
             PrimaryButton(
                 text = stringResource(R.string.new_analysis_start_btn),
                 enabled = selectedSource != null && selectedConfig != null,
@@ -245,7 +264,11 @@ fun NewAnalysisScreen(
         AiConsentDialog(
             onConfirm = {
                 showConsentDialog = false
-                onStartAnalysis(selectedSource.id, selectedConfig.id)
+                onStartAnalysis(
+                    selectedSource.id,
+                    selectedConfig.id,
+                    analysisContext.trim().takeIf { it.isNotEmpty() }
+                )
             },
             onDismiss = { showConsentDialog = false }
         )
@@ -314,7 +337,7 @@ private fun NewAnalysisScreenPreview() {
             preselectedSourceId = 1L,
             isLoading = false,
             errorMessage = null,
-            onStartAnalysis = { _, _ -> },
+            onStartAnalysis = { _, _, _ -> },
             onAddSourceClick = {},
             onAddConfigClick = {},
             onBackClick = {}

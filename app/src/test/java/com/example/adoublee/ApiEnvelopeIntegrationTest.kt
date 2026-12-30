@@ -356,4 +356,100 @@ class ApiEnvelopeIntegrationTest {
         assertTrue(!body.contains("\"title\""))
         assertTrue(body.contains("\"notes\":\"Catatan baru\""))
     }
+
+    @Test
+    fun createAnalysis_serializesContextWhenProvidedAndOmitsWhenNull() = runTest {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(202)
+                .addHeader("Content-Type", "application/json")
+                .setBody(
+                    """
+                    {
+                      "id": 100,
+                      "source_id": 1,
+                      "config_id": 2,
+                      "context": "Cari ide yang mirip",
+                      "status": "queued",
+                      "ai_status": "pending"
+                    }
+                    """.trimIndent()
+                )
+        )
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(202)
+                .addHeader("Content-Type", "application/json")
+                .setBody(
+                    """
+                    {
+                      "id": 101,
+                      "source_id": 1,
+                      "config_id": 2,
+                      "status": "queued",
+                      "ai_status": "pending"
+                    }
+                    """.trimIndent()
+                )
+        )
+
+        val repo = DefaultAnalysisRepository(apiClient.analysisApi, apiClient.json)
+        val withCtx = repo.createAnalysis(sourceId = 1L, configId = 2L, aiConsent = true, context = "  Cari ide yang mirip  ")
+        assertTrue(withCtx is ApiResult.Success)
+        assertEquals("Cari ide yang mirip", (withCtx as ApiResult.Success).data.context)
+        val bodyWithCtx = server.takeRequest().body.readUtf8()
+        assertTrue(bodyWithCtx.contains("\"context\":\"Cari ide yang mirip\""))
+
+        val withoutCtx = repo.createAnalysis(sourceId = 1L, configId = 2L, aiConsent = true, context = "   ")
+        assertTrue(withoutCtx is ApiResult.Success)
+        val bodyWithoutCtx = server.takeRequest().body.readUtf8()
+        assertTrue(!bodyWithoutCtx.contains("\"context\""))
+    }
+
+    @Test
+    fun getReportGroups_parsesAiSimilarMatchTypeAndDefaultsExact() = runTest {
+        server.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .addHeader("Content-Type", "application/json")
+                .setBody(
+                    """
+                    {
+                      "data": [
+                        {
+                          "id": 1,
+                          "key_value": "UMYFind",
+                          "row_numbers": [51, 54],
+                          "row_count": 2
+                        },
+                        {
+                          "id": 2,
+                          "key_value": "Penitipan & Grooming Kucing",
+                          "row_numbers": [32, 75],
+                          "row_count": 2,
+                          "match_type": "ai_similar",
+                          "reason": "Kedua ide sama-sama fokus pada layanan penitipan dan grooming kucing."
+                        }
+                      ],
+                      "per_page": 20,
+                      "next_cursor": null,
+                      "prev_cursor": null
+                    }
+                    """.trimIndent()
+                )
+        )
+
+        val storage = LocalCsvStorage(tempFolder.newFolder("groups_hybrid_csv"))
+        val repo = DefaultReportRepository(apiClient.reportApi, storage, apiClient.json)
+        val result = repo.getReportGroups(reportId = 5L)
+
+        assertTrue(result is ApiResult.Success)
+        val items = (result as ApiResult.Success).data.data
+        assertEquals(2, items.size)
+        assertEquals("exact", items[0].matchType)
+        assertEquals(false, items[0].isAiSimilar)
+        assertEquals("ai_similar", items[1].matchType)
+        assertEquals(true, items[1].isAiSimilar)
+        assertEquals("Kedua ide sama-sama fokus pada layanan penitipan dan grooming kucing.", items[1].reason)
+    }
 }
