@@ -87,13 +87,16 @@ Repository (ApiResult + RFC 7807 ProblemDetailsParser)
   ```
   *(Worker antrean `queue:work` wajib aktif agar proses analisis duplikasi berpindah dari `queued` → `processing` → `done`.)*
 
-### Konfigurasi Base URL (`app/build.gradle.kts`)
-| Build Type | `BuildConfig.BASE_URL` | Keterangan |
+### Konfigurasi Base URL & Deteksi Server Otomatis (`app/build.gradle.kts`)
+| Mode / Build Type | URL Tujuan | Keterangan |
 |---|---|---|
-| **Debug** | `http://10.0.2.2:8000/api/v1/` | Alamat *localhost* host komputer dari Android Emulator. Cleartext HTTP hanya diizinkan pada build debug melalui `app/src/debug/res/xml/network_security_config.xml`. |
-| **Release** | `https://api.adoublee.example/api/v1/` | Wajib menggunakan HTTPS; dapat disesuaikan saat rilis produksi tanpa mengubah kode UI. |
+| **Otomatis (`AUTO`, default)** | Lokal → `https://adoublee.wasmer.app/api/v1/` | Pada build *debug*, `ServerEndpointManager` mendeteksi server lokal (`10.0.2.2:8000` di emulator / `127.0.0.1:8000` di HP via ADB reverse) dengan probe TCP cepat (`450ms`). Jika server lokal aktif → otomatis pakai lokal; jika tidak → otomatis beralih ke **Wasmer Edge**. Pada build *release*, langsung memakai HTTPS Wasmer Edge. |
+| **Online (`CLOUD`)** | `https://adoublee.wasmer.app/api/v1/` | Selalu terhubung ke backend produksi Wasmer Edge `v0.1.1`. |
+| **Lokal (`LOCAL`)** | `http://10.0.2.2:8000/api/v1/` atau `http://127.0.0.1:8000/api/v1/` | Selalu terhubung ke server Laravel lokal. Cleartext HTTP hanya diizinkan pada build debug melalui `app/src/debug/res/xml/network_security_config.xml`. |
 
-> **Catatan Perangkat Fisik**: Jika menguji menggunakan HP fisik dalam satu jaringan Wi-Fi, jalankan backend dengan `php artisan serve --host=0.0.0.0 --port=8000` dan arahkan sementara `BASE_URL` debug ke `http://<IP-LAN-KOMPUTER>:8000/api/v1/` (pastikan domain/IP tersebut terdaftar di `network_security_config.xml` debug).
+Pengguna juga dapat memantau server yang sedang aktif dan menggantinya secara manual (**Otomatis / Online / Lokal**) langsung dari layar **Selamat Datang** (indikator server di bagian bawah) maupun layar **Profil** (*kartu Server API*). Mengganti server otomatis melakukan *logout* sesi sebelumnya agar token JWT tidak bentrok antar server.
+
+> **Catatan Build Kustom**: URL default tetap dapat ditimpa via properti Gradle `-PcloudBaseUrl=...`, `-PdebugBaseUrl=...`, atau `-PreleaseBaseUrl=...` bila diperlukan.
 
 ### Perintah Build, Tes & Uji Deep Link
 ```powershell
@@ -139,4 +142,9 @@ Berikut adalah linimasa pengembangan proyek **Adoublee Android App** yang direko
 - **Tes Integrasi Envelope API** (`4cedd65`): Pengujian `MockWebServer` untuk *flat JSON* vs *wrapped `{ "data" }`*, `CursorPaginator`, *public share* tanpa `Bearer` & tanpa refresh loop pada `404`, serta respons `204`/`409`.
 
 📅 **Minggu 7 (29 Desember 2026 – 30 Desember 2026)**
-- **Polish Akhir, Audit & Dokumentasi** (`3fbf272`, `3cbbb08`, `e8257ce`, `70e0149`, `9527994`): Penyempurnaan KDoc `AppContainer`, `DateFormatterTest`, penyusunan `README.md` beserta *Progress Mingguan*, sinkronisasi `StatusBadge` & *system bars* dengan `ThemeMode` manual, navigasi langsung analisis → laporan, pratinjau CSV offline asinkron ber-*horizontal scroll*, sinkronisasi filter status Tautan Bagikan, dan `.verticalScroll` + `.imePadding()` pada dialog input.
+- **Polish Akhir, Audit & Dokumentasi** (`3fbf272`, `3cbbb08`, `e8257ce`, `70e0149`, `9527994`, `3f89e2f`): Penyempurnaan KDoc `AppContainer`, `DateFormatterTest`, penyusunan `README.md` beserta *Progress Mingguan*, sinkronisasi `StatusBadge` & *system bars* dengan `ThemeMode` manual, navigasi langsung analisis → laporan, pratinjau CSV offline asinkron ber-*horizontal scroll*, sinkronisasi filter status Tautan Bagikan, `.verticalScroll` + `.imePadding()` pada dialog input, serta unit test hasil audit.
+- **Uji Perangkat Fisik, Perbaikan Serialisasi & Format Laporan** (`a399b67`, `6ae1d04`, `126d916`): Dukungan override `-PdebugBaseUrl`, pengaktifan `encodeDefaults = true` pada `ApiClient.defaultJson` agar `ai_consent` dan boolean konfigurasi selalu terkirim, serta renderer Markdown sederhana (`FormattedSummaryText`) dan kartu grup duplikat *collapsible* (`DuplicateGroupCard`).
+- **Konteks Analisis AI, Lencana Kemiripan & Ikon Aplikasi** (`0955aa1`, `4202dc0`): Input opsional **Konteks Analisis AI** di `NewAnalysisScreen`, tampilan kembali konteks di `AnalysisDetailScreen`, lencana **Mirip (AI)** + kotak alasan AI di `DuplicateGroupCard`, penggantian ikon launcher bawaan Android ke logo resmi Adoublee (adaptive + round + mipmap), serta penyesuaian timeout OkHttp (`readTimeout = 90s`) untuk deployment serverless.
+
+📅 **Minggu 8 (31 Desember 2026)**
+- **Deteksi Otomatis Localhost / Wasmer Edge & Switcher Server** (`9f3c65d`): Penambahan `ServerMode` (`AUTO` / `CLOUD` / `LOCAL`) di DataStore, `ServerEndpointManager` + `DynamicBaseUrlInterceptor` untuk deteksi otomatis server lokal vs produksi `https://adoublee.wasmer.app/api/v1/`, indikator & pemilih server di layar *Selamat Datang* dan *Profil* (logout otomatis saat berpindah server), serta unit test `ServerEndpointManagerTest` (`MockWebServer`).
