@@ -16,7 +16,8 @@ class ApiClient(
     baseUrl: String,
     tokenStore: TokenStore,
     sessionManager: SessionManager,
-    val json: Json = defaultJson
+    val json: Json = defaultJson,
+    private val baseUrlProvider: (() -> String)? = null
 ) {
     private val normalizedBaseUrl = if (baseUrl.endsWith('/')) baseUrl else "$baseUrl/"
     private val jsonMediaType = "application/json; charset=UTF8".toMediaType()
@@ -35,6 +36,9 @@ class ApiClient(
         .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .readTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .writeTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .apply {
+            baseUrlProvider?.let { addInterceptor(DynamicBaseUrlInterceptor(it)) }
+        }
         .addInterceptor { chain ->
             val request = chain.request().newBuilder()
                 .header("Accept", "application/json")
@@ -66,6 +70,9 @@ class ApiClient(
         .connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
         .writeTimeout(WRITE_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        .apply {
+            baseUrlProvider?.let { addInterceptor(DynamicBaseUrlInterceptor(it)) }
+        }
         .addInterceptor(AuthInterceptor(tokenStore))
         .authenticator(authenticator)
         .addInterceptor(loggingInterceptor)

@@ -18,19 +18,29 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        val cloudBaseUrl = (project.findProperty("cloudBaseUrl") as? String)
+            ?.takeIf { it.isNotBlank() }
+            ?: "https://adoublee.wasmer.app/api/v1/"
+        buildConfigField("String", "CLOUD_BASE_URL", "\"$cloudBaseUrl\"")
+        buildConfigField("String", "LOCAL_EMULATOR_BASE_URL", "\"http://10.0.2.2:8000/api/v1/\"")
+        buildConfigField("String", "LOCAL_DEVICE_BASE_URL", "\"http://127.0.0.1:8000/api/v1/\"")
     }
 
     buildTypes {
+        val cloudBaseUrl = (project.findProperty("cloudBaseUrl") as? String)
+            ?.takeIf { it.isNotBlank() }
+            ?: "https://adoublee.wasmer.app/api/v1/"
         debug {
             val debugBaseUrl = (project.findProperty("debugBaseUrl") as? String)
                 ?.takeIf { it.isNotBlank() }
-                ?: "http://10.0.2.2:8000/api/v1/"
+                ?: cloudBaseUrl
             buildConfigField("String", "BASE_URL", "\"$debugBaseUrl\"")
         }
         release {
             val releaseBaseUrl = (project.findProperty("releaseBaseUrl") as? String)
                 ?.takeIf { it.isNotBlank() }
-                ?: "https://api.adoublee.example/api/v1/"
+                ?: cloudBaseUrl
             buildConfigField("String", "BASE_URL", "\"$releaseBaseUrl\"")
             optimization {
                 enable = true

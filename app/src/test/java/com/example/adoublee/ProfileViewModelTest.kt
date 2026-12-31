@@ -3,6 +3,7 @@ package com.example.adoublee
 import com.example.adoublee.data.api.ApiResult
 import com.example.adoublee.data.repository.AuthRepository
 import com.example.adoublee.data.storage.AppPreferencesStore
+import com.example.adoublee.data.storage.ServerMode
 import com.example.adoublee.data.storage.SessionManager
 import com.example.adoublee.data.storage.SessionState
 import com.example.adoublee.data.storage.ThemeMode
@@ -27,8 +28,14 @@ import org.junit.Test
 
 private class InMemoryAppPreferences : AppPreferencesStore {
     override val themeMode = MutableStateFlow(ThemeMode.SYSTEM)
+    override val serverMode = MutableStateFlow(ServerMode.AUTO)
+
     override suspend fun setThemeMode(mode: ThemeMode) {
         themeMode.value = mode
+    }
+
+    override suspend fun setServerMode(mode: ServerMode) {
+        serverMode.value = mode
     }
 }
 

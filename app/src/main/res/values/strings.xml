@@ -363,4 +363,20 @@
     <string name="guest_notes_title">Catatan</string>
     <string name="guest_groups_title">Kelompok Duplikat</string>
     <string name="guest_groups_empty">Tidak ditemukan baris duplikat pada laporan ini.</string>
+
+    <!-- Server API -->
+    <string name="server_section_title">Server API</string>
+    <string name="server_mode_auto">Otomatis</string>
+    <string name="server_mode_cloud">Online</string>
+    <string name="server_mode_local">Lokal</string>
+    <string name="server_status_cloud">Server: Online (Wasmer Edge)</string>
+    <string name="server_status_local">Server: Lokal (%1$s)</string>
+    <string name="server_active_url">Alamat aktif: %1$s</string>
+    <string name="server_switch_helper">Mode Otomatis mendeteksi server lokal terlebih dahulu lalu otomatis beralih ke Wasmer Edge jika lokal tidak aktif. Mengganti server akan keluar dari sesi saat ini.</string>
+    <string name="server_dialog_title">Pilih Server API</string>
+    <string name="server_dialog_desc">Pilih mode deteksi otomatis (disarankan) atau tentukan server lokal/online secara manual untuk presentasi.</string>
+    <string name="server_mode_auto_desc">Deteksi localhost otomatis, beralih ke Wasmer Edge bila offline</string>
+    <string name="server_mode_cloud_desc">Selalu gunakan Wasmer Edge (adoublee.wasmer.app)</string>
+    <string name="server_mode_local_desc">Selalu gunakan server lokal (127.0.0.1 / 10.0.2.2:8000)</string>
+    <string name="server_updated_feedback">Pengaturan server API diperbarui.</string>
 </resources>

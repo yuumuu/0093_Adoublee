@@ -3,9 +3,12 @@ package com.example.adoublee.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.adoublee.BuildConfig
 import com.example.adoublee.data.api.ApiResult
+import com.example.adoublee.data.api.ServerEndpointManager
 import com.example.adoublee.data.repository.AuthRepository
 import com.example.adoublee.data.storage.AppPreferencesStore
+import com.example.adoublee.data.storage.ServerMode
 import com.example.adoublee.data.storage.SessionManager
 import com.example.adoublee.data.storage.SessionState
 import com.example.adoublee.data.storage.ThemeMode
@@ -20,13 +23,15 @@ import kotlinx.coroutines.launch
 enum class ProfileSuccessType {
     NAME_UPDATED,
     PASSWORD_UPDATED,
-    ACCOUNT_DELETED
+    ACCOUNT_DELETED,
+    SERVER_UPDATED
 }
 
 class ProfileViewModel(
     private val authRepository: AuthRepository,
     private val appPreferences: AppPreferencesStore,
-    sessionManager: SessionManager
+    sessionManager: SessionManager,
+    private val serverEndpointManager: ServerEndpointManager? = null
 ) : ViewModel() {
 
     val sessionState: StateFlow<SessionState> = sessionManager.sessionState
@@ -36,6 +41,18 @@ class ProfileViewModel(
         started = SharingStarted.WhileSubscribed(5000L),
         initialValue = ThemeMode.SYSTEM
     )
+
+    val serverMode: StateFlow<ServerMode> = appPreferences.serverMode.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000L),
+        initialValue = ServerMode.AUTO
+    )
+
+    val activeBaseUrl: StateFlow<String> = serverEndpointManager?.activeBaseUrl
+        ?: MutableStateFlow(BuildConfig.CLOUD_BASE_URL).asStateFlow()
+
+    val isLocalServer: StateFlow<Boolean> = serverEndpointManager?.isLocalActive
+        ?: MutableStateFlow(false).asStateFlow()
 
     private val _isLoading = MutableStateFlow(false)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
@@ -92,6 +109,19 @@ class ProfileViewModel(
         }
     }
 
+    fun setServerMode(mode: ServerMode) {
+        viewModelScope.launch {
+            _isLoading.value = true
+            _errorMessage.value = null
+            // Keluar terlebih dahulu pada server lama agar JWT tidak bentrok antar server.
+            authRepository.logout()
+            appPreferences.setServerMode(mode)
+            serverEndpointManager?.resolve(mode)
+            _successEvent.value = ProfileSuccessType.SERVER_UPDATED
+            _isLoading.value = false
+        }
+    }
+
     fun logout() {
         viewModelScope.launch {
             _isLoading.value = true
@@ -113,7 +143,8 @@ class ProfileViewModel(
                     return ProfileViewModel(
                         authRepository = container.authRepository,
                         appPreferences = container.appPreferences,
-                        sessionManager = container.sessionManager
+                        sessionManager = container.sessionManager,
+                        serverEndpointManager = container.serverEndpointManager
                     ) as T
                 }
             }

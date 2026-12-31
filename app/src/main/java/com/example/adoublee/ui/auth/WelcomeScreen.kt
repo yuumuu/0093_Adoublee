@@ -15,9 +15,13 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,18 +37,27 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.adoublee.BuildConfig
 import com.example.adoublee.R
+import com.example.adoublee.data.storage.ServerMode
 import com.example.adoublee.ui.components.PrimaryButton
 import com.example.adoublee.ui.theme.AdoubleeTheme
+import java.net.URI
 
 @Composable
 fun WelcomeScreen(
     onLoginClick: () -> Unit,
     onRegisterClick: () -> Unit,
     onGuestLinkClick: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    serverMode: ServerMode = ServerMode.AUTO,
+    activeBaseUrl: String = BuildConfig.CLOUD_BASE_URL,
+    isLocalServer: Boolean = false,
+    onServerModeChange: (ServerMode) -> Unit = {}
 ) {
     var showGuestDialog by remember { mutableStateOf(false) }
+    var showServerDialog by remember { mutableStateOf(false) }
+    val serverHost = remember(activeBaseUrl) { extractHostPort(activeBaseUrl) }
 
     Scaffold(modifier = modifier.fillMaxSize()) { innerPadding ->
         Column(
@@ -116,6 +129,24 @@ fun WelcomeScreen(
             ) {
                 Text(text = stringResource(R.string.btn_guest_link))
             }
+
+            Spacer(modifier = Modifier.height(dimensionResource(R.dimen.padding_xs)))
+
+            TextButton(
+                onClick = { showServerDialog = true },
+                colors = ButtonDefaults.textButtonColors(
+                    contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            ) {
+                Text(
+                    text = if (isLocalServer) {
+                        stringResource(R.string.server_status_local, serverHost)
+                    } else {
+                        stringResource(R.string.server_status_cloud)
+                    },
+                    style = MaterialTheme.typography.labelSmall
+                )
+            }
         }
     }
 
@@ -128,6 +159,86 @@ fun WelcomeScreen(
             },
             onDismiss = { showGuestDialog = false }
         )
+    }
+
+    if (showServerDialog) {
+        ServerModeDialog(
+            currentMode = serverMode,
+            onSelectMode = { mode ->
+                showServerDialog = false
+                onServerModeChange(mode)
+            },
+            onDismiss = { showServerDialog = false }
+        )
+    }
+}
+
+@Composable
+private fun ServerModeDialog(
+    currentMode: ServerMode,
+    onSelectMode: (ServerMode) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val options = listOf(
+        Triple(ServerMode.AUTO, R.string.server_mode_auto, R.string.server_mode_auto_desc),
+        Triple(ServerMode.CLOUD, R.string.server_mode_cloud, R.string.server_mode_cloud_desc),
+        Triple(ServerMode.LOCAL, R.string.server_mode_local, R.string.server_mode_local_desc)
+    )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = stringResource(R.string.server_dialog_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = stringResource(R.string.server_dialog_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                options.forEach { (mode, titleRes, descRes) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { onSelectMode(mode) }
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = currentMode == mode,
+                            onClick = { onSelectMode(mode) }
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(titleRes),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(descRes),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(R.string.profile_close_btn))
+            }
+        }
+    )
+}
+
+private fun extractHostPort(url: String): String {
+    return try {
+        val uri = URI(url)
+        if (uri.port > 0) "${uri.host}:${uri.port}" else uri.host ?: url
+    } catch (_: Exception) {
+        url
     }
 }
 

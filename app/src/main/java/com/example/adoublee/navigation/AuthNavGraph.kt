@@ -26,6 +26,10 @@ fun NavGraphBuilder.authNavGraph(
     sessionError: String?
 ) {
     composable(route = AdoubleeRoutes.WELCOME) {
+        val serverMode by authViewModel.serverMode.collectAsStateWithLifecycle()
+        val activeBaseUrl by authViewModel.activeBaseUrl.collectAsStateWithLifecycle()
+        val isLocalServer by authViewModel.isLocalServer.collectAsStateWithLifecycle()
+
         WelcomeScreen(
             onLoginClick = {
                 authViewModel.clearError()
@@ -37,7 +41,11 @@ fun NavGraphBuilder.authNavGraph(
             },
             onGuestLinkClick = { token ->
                 navController.navigate(AdoubleeRoutes.guestShare(token))
-            }
+            },
+            serverMode = serverMode,
+            activeBaseUrl = activeBaseUrl,
+            isLocalServer = isLocalServer,
+            onServerModeChange = authViewModel::setServerMode
         )
     }
 

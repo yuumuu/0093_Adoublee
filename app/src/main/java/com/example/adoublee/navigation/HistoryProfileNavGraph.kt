@@ -53,6 +53,9 @@ fun NavGraphBuilder.historyProfileNavGraph(
     composable(route = AdoubleeRoutes.PROFILE) {
         val sessionState by profileViewModel.sessionState.collectAsStateWithLifecycle()
         val themeMode by profileViewModel.themeMode.collectAsStateWithLifecycle()
+        val serverMode by profileViewModel.serverMode.collectAsStateWithLifecycle()
+        val activeBaseUrl by profileViewModel.activeBaseUrl.collectAsStateWithLifecycle()
+        val isLocalServer by profileViewModel.isLocalServer.collectAsStateWithLifecycle()
         val isLoading by profileViewModel.isLoading.collectAsStateWithLifecycle()
         val errorMessage by profileViewModel.errorMessage.collectAsStateWithLifecycle()
         val successEvent by profileViewModel.successEvent.collectAsStateWithLifecycle()
@@ -72,7 +75,11 @@ fun NavGraphBuilder.historyProfileNavGraph(
             onDeleteAccount = { password -> profileViewModel.deleteAccount(password) },
             onThemeModeChange = { mode -> profileViewModel.setThemeMode(mode) },
             onLogoutClick = { profileViewModel.logout() },
-            onFeedbackShown = { profileViewModel.clearFeedback() }
+            onFeedbackShown = { profileViewModel.clearFeedback() },
+            serverMode = serverMode,
+            activeBaseUrl = activeBaseUrl,
+            isLocalServer = isLocalServer,
+            onServerModeChange = { mode -> profileViewModel.setServerMode(mode) }
         )
     }
 }

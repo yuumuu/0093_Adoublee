@@ -3,6 +3,7 @@ package com.example.adoublee.di
 import android.content.Context
 import com.example.adoublee.BuildConfig
 import com.example.adoublee.data.api.ApiClient
+import com.example.adoublee.data.api.ServerEndpointManager
 import com.example.adoublee.data.repository.AnalysisRepository
 import com.example.adoublee.data.repository.AuthRepository
 import com.example.adoublee.data.repository.ConfigRepository
@@ -50,11 +51,20 @@ class AppContainer(
         SessionManager()
     }
 
+    val serverEndpointManager: ServerEndpointManager by lazy {
+        ServerEndpointManager(
+            cloudBaseUrl = BuildConfig.CLOUD_BASE_URL,
+            localEmulatorBaseUrl = BuildConfig.LOCAL_EMULATOR_BASE_URL,
+            localDeviceBaseUrl = BuildConfig.LOCAL_DEVICE_BASE_URL
+        )
+    }
+
     val apiClient: ApiClient by lazy {
         ApiClient(
             baseUrl = baseUrl,
             tokenStore = tokenStore,
-            sessionManager = sessionManager
+            sessionManager = sessionManager,
+            baseUrlProvider = { serverEndpointManager.currentBaseUrl() }
         )
     }
 

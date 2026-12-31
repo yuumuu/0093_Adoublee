@@ -57,7 +57,9 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.adoublee.BuildConfig
 import com.example.adoublee.R
+import com.example.adoublee.data.storage.ServerMode
 import com.example.adoublee.data.storage.ThemeMode
 import com.example.adoublee.data.storage.UserSession
 import com.example.adoublee.ui.components.AdoubleeCard
@@ -79,7 +81,11 @@ fun ProfileScreen(
     onThemeModeChange: (ThemeMode) -> Unit,
     onLogoutClick: () -> Unit,
     onFeedbackShown: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    serverMode: ServerMode = ServerMode.AUTO,
+    activeBaseUrl: String = BuildConfig.CLOUD_BASE_URL,
+    isLocalServer: Boolean = false,
+    onServerModeChange: (ServerMode) -> Unit = {}
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var showEditNameDialog by remember { mutableStateOf(false) }
@@ -90,6 +96,7 @@ fun ProfileScreen(
 
     val nameUpdatedMsg = stringResource(R.string.profile_name_updated)
     val passwordUpdatedMsg = stringResource(R.string.profile_password_updated)
+    val serverUpdatedMsg = stringResource(R.string.server_updated_feedback)
 
     LaunchedEffect(errorMessage) {
         if (!errorMessage.isNullOrBlank()) {
@@ -112,6 +119,10 @@ fun ProfileScreen(
             }
             ProfileSuccessType.ACCOUNT_DELETED -> {
                 showDeleteAccountDialog = false
+                onFeedbackShown()
+            }
+            ProfileSuccessType.SERVER_UPDATED -> {
+                snackbarHostState.showSnackbar(serverUpdatedMsg)
                 onFeedbackShown()
             }
             null -> Unit
@@ -218,6 +229,50 @@ fun ProfileScreen(
                         )
                     }
                 }
+            }
+
+            AdoubleeCard {
+                Text(
+                    text = stringResource(R.string.server_section_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.server_active_url, activeBaseUrl),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = if (isLocalServer) {
+                        MaterialTheme.colorScheme.tertiary
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    }
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val serverOptions = listOf(
+                        ServerMode.AUTO to stringResource(R.string.server_mode_auto),
+                        ServerMode.CLOUD to stringResource(R.string.server_mode_cloud),
+                        ServerMode.LOCAL to stringResource(R.string.server_mode_local)
+                    )
+                    serverOptions.forEach { (mode, label) ->
+                        FilterChip(
+                            selected = serverMode == mode,
+                            onClick = { onServerModeChange(mode) },
+                            enabled = !isLoading,
+                            label = { Text(text = label, maxLines = 1) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = stringResource(R.string.server_switch_helper),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
 
             AdoubleeCard {
